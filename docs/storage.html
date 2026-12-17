@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storage — Anvil Documentation</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/apache.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Vazirmatn', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+    colors: { brand: { 50:'#fffbeb',100:'#fef3c7',500:'#f59e0b',600:'#d97706',700:'#b45309',900:'#78350f' } }
+  } }
+}
+</script>
+
+<style>
+  body { font-family: 'Vazirmatn', sans-serif; -webkit-font-smoothing: antialiased; }
+  pre code.hljs { direction: ltr; text-align: left; border-radius: .75rem; font-size: .82rem; line-height: 1.7; padding: 1.15rem 1.25rem; font-family: 'JetBrains Mono', ui-monospace, monospace; background: #0f172a !important; }
+  code:not(pre code) { direction: ltr; display: inline-block; padding: .08rem .45rem; border-radius: .35rem; background: #fffbeb; color: #b45309; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .82em; font-weight: 500; border: 1px solid #fef3c7; }
+  .code-block { position: relative; }
+  .copy-btn { position: absolute; top: .55rem; right: .55rem; background: rgba(255,255,255,.06); color: #94a3b8; border: 1px solid rgba(255,255,255,.08); padding: .22rem .55rem; border-radius: .4rem; font-size: .68rem; cursor: pointer; transition: all .15s; font-family: 'Vazirmatn', sans-serif; }
+  .copy-btn:hover { background: rgba(255,255,255,.12); color: #e2e8f0; }
+  .copy-btn.copied { background: #10b981; color: #fff; border-color: #10b981; }
+  .nav-link { transition: all .12s; position: relative; padding: .4rem .75rem; border-radius: .5rem; display: block; font-size: .875rem; color: #475569; }
+  .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+  .nav-link.active { background: #fffbeb; color: #b45309; font-weight: 600; }
+  .nav-link.active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: #f59e0b; border-radius: 3px; }
+  .nav-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 5rem; }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: .375rem; font-size: .72rem; font-weight: 600; letter-spacing: .01em; }
+  .badge-amber   { background: #fef3c7; color: #78350f; }
+  .badge-blue    { background: #dbeafe; color: #1e40af; }
+  .badge-emerald { background: #d1fae5; color: #065f46; }
+  .badge-slate   { background: #f1f5f9; color: #334155; }
+  .method { padding: 1rem; border-radius: .65rem; border: 1px solid #e2e8f0; background: #fff; transition: all .15s; }
+  .method:hover { border-color: #fde68a; }
+  .method-sig { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: #b45309; font-weight: 600; direction: ltr; display: block; margin-bottom: .35rem; }
+  .method-desc { font-size: .85rem; color: #64748b; line-height: 1.6; }
+  .callout { padding: 1rem 1.15rem; border-radius: .65rem; border-left: 3px solid; font-size: .875rem; line-height: 1.7; }
+  .callout-info   { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+  .callout-tip    { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+  .callout-warn   { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .callout-danger { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .callout-title { font-weight: 700; margin-bottom: .3rem; }
+  .file-path { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: #64748b; padding: .2rem .5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .35rem; display: inline-block; direction: ltr; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  .flow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; direction: ltr; }
+  .flow-box { padding: .6rem 1rem; border-radius: .5rem; background: white; border: 1px solid #e2e8f0; font-size: .8rem; font-weight: 600; color: #334155; }
+  .flow-box.active { background: #f97316; color: white; border-color: #f97316; }
+  .flow-arrow { color: #94a3b8; font-size: 1.2rem; }
+</style>
+</head>
+
+<body class="bg-white text-slate-800" x-data="{ mobileMenu: false }">
+
+<!-- HEADER -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-lg border-b border-slate-200">
+  <div class="max-w-screen-2xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button @click="mobileMenu = !mobileMenu" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-xs font-bold shrink-0">A</div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 text-sm leading-tight truncate">Anvil</div>
+          <div class="text-[10px] text-amber-600 leading-tight font-medium">Documentation</div>
+        </div>
+      </a>
+      <span class="hidden sm:inline-flex badge badge-slate">v1.0.0</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="https://github.com/your-username/anvil" target="_blank" rel="noopener"
+         class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.1.79-.25.79-.55v-2c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.9-.39 2.88-.39.98 0 1.96.13 2.88.39 2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.77 1.06.77 2.14v3.17c0 .31.21.66.8.55C20.21 21.42 23.5 17.1 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="index.html#install" class="px-3.5 py-1.5 text-sm rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium">Install</a>
+    </div>
+  </div>
+</header>
+
+<div class="pt-14 max-w-screen-2xl mx-auto flex">
+
+  <!-- SIDEBAR -->
+  <aside class="fixed lg:sticky top-14 inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 overflow-y-auto h-[calc(100vh-3.5rem)] transform transition-transform lg:translate-x-0 shrink-0"
+    :class="mobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+    <nav class="p-4 space-y-0.5">
+      <div class="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overview</div>
+      <a href="index.html" class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Home</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Core</div>
+      <a href="kernel.html"   class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Kernel</a>
+      <a href="database.html" class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Database</a>
+      <a href="model.html"    class="nav-link"><span class="nav-dot" style="background:#8b5cf6"></span>Model</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">HTTP</div>
+      <a href="http.html"      class="nav-link"><span class="nav-dot" style="background:#10b981"></span>HTTP</a>
+      <a href="auth.html"      class="nav-link"><span class="nav-dot" style="background:#f43f5e"></span>Auth</a>
+      <a href="validator.html" class="nav-link"><span class="nav-dot" style="background:#14b8a6"></span>Validator</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Features</div>
+      <a href="cache.html"   class="nav-link"><span class="nav-dot" style="background:#d946ef"></span>Cache</a>
+      <a href="queue.html"   class="nav-link"><span class="nav-dot" style="background:#84cc16"></span>Queue</a>
+      <a href="storage.html" class="nav-link"><span class="nav-dot" style="background:#f97316"></span>Storage</a>
+      <a href="view.html"    class="nav-link"><span class="nav-dot" style="background:#06b6d4"></span>View</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tooling</div>
+      <a href="log.html"     class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Log</a>
+      <a href="console.html" class="nav-link"><span class="nav-dot" style="background:#64748b"></span>Console</a>
+    </nav>
+  </aside>
+
+  <div x-show="mobileMenu" @click="mobileMenu=false" x-transition.opacity class="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-10 max-w-3xl">
+
+    <!-- INTRO -->
+    <section id="intro" class="mb-16">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="badge badge-amber">Stable</span>
+        <span class="badge badge-blue">PHP 8.2+</span>
+        <span class="badge badge-emerald">GD Ready</span>
+        <span class="badge badge-slate">Zero Dependencies</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-5 leading-tight">
+        File management and uploads<br>with full security
+      </h1>
+
+      <p class="text-lg text-slate-600 leading-8 mb-8">
+        A lightweight layer for managing files: secure storage with random naming,
+        public and private disk separation, GD image processing, automatic image variants,
+        and path traversal protection. Easily integrates with Validator and Controllers.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mb-10">
+        <a href="#installation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium text-sm">
+          Get Started
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#api" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-700 transition font-medium text-sm">
+          API Reference
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">📁</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Multi-Disk</div>
+          <div class="text-xs text-slate-500 leading-5">Public + Private</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🔐</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Secure</div>
+          <div class="text-xs text-slate-500 leading-5">Random + htaccess</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🖼️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Image</div>
+          <div class="text-xs text-slate-500 leading-5">Resize + Variants</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🗂️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Sharding</div>
+          <div class="text-xs text-slate-500 leading-5">Scalable folders</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="installation" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Installation</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Storage builds on the Kernel and integrates with Validator.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Directory Structure</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">your-project/
+├── Core/
+│   └── Storage/
+│       ├── StorageManager.php
+│       ├── StorageResult.php
+│       ├── Image.php
+│       └── Drivers/
+│           ├── DriverInterface.php
+│           └── LocalDriver.php
+├── Config/
+│   └── storage.php
+├── public/
+│   └── uploads/               ← public files
+└── Storage/
+    └── private/               ← private files</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Requirements</h3>
+      <div class="grid sm:grid-cols-2 gap-3 mb-6">
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">ext-gd</div>
+          <div class="method-desc">For image processing (optional)</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">ext-fileinfo</div>
+          <div class="method-desc">For MIME detection (required)</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">mkdir -p public/uploads
+mkdir -p Storage/private
+chmod 775 public/uploads Storage/private</code></pre>
+      </div>
+
+      <div class="callout callout-info mt-4">
+        <div class="callout-title">📘 Why Two Directories?</div>
+        <code>public/uploads/</code> is served directly by the web server (fast).
+        <code>Storage/private/</code> is outside direct access and only downloadable through a Controller.
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Quick Start</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Store a file in 3 steps.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">1. Configuration</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Config/storage.php
+$base = dirname(__DIR__);
+
+return [
+    'default' => 'public',
+
+    'disks' => [
+        'public' => [
+            'driver'   => 'local',
+            'root'     => $base . '/public/uploads',
+            'url'      => '/uploads',
+            'public'   => true,
+            'sharding' => 2,
+        ],
+
+        'private' => [
+            'driver'   => 'local',
+            'root'     => $base . '/Storage/private',
+            'public'   => false,
+            'sharding' => 2,
+        ],
+    ],
+];</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">2. Register in the Container</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// In Application::registerServices()
+$this->container->singleton(StorageManager::class, function () {
+    return new StorageManager($this->config->get('storage', []));
+});
+$this->container->alias('storage', StorageManager::class);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">3. Store a File</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$data = $this->validate($request, [
+    'avatar' => 'required|image|max:2048',
+]);
+
+$storage = $this->app->storage();
+
+// Store with a random name
+$result = $storage->store($data['avatar'], 'avatars');
+
+// Output:
+// [
+//     'path'   => 'ab/cd/abcdef123...jpg',
+//     'url'    => '/uploads/avatars/ab/cd/abcdef123...jpg',
+//     'disk'   => 'public',
+//     'size'   => 45231,
+//     'mime'   => 'image/jpeg',
+// ]</code></pre>
+      </div>
+    </section>
+
+    <!-- FLOW -->
+    <section id="flow" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Workflow</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        From upload to final storage:
+      </p>
+
+      <div class="space-y-4 mb-8">
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold shrink-0">1</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Validator checks</div>
+            <div class="text-sm text-slate-600">MIME, size, extension, image validity.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold shrink-0">2</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Storage receives the file</div>
+            <div class="text-sm text-slate-600">A validated UploadedFile.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold shrink-0">3</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Safe name + Sharding</div>
+            <div class="text-sm text-slate-600">random 16 bytes + two folder levels.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold shrink-0">4</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Atomic Move</div>
+            <div class="text-sm text-slate-600"><code>move_uploaded_file</code> without any race risk.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold shrink-0">5</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">StorageResult</div>
+            <div class="text-sm text-slate-600">Contains path, url, size, mime.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-xl bg-slate-900 overflow-x-auto">
+        <div class="flow text-slate-100">
+          <div class="flow-box">UploadedFile</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Storage::store</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box active">Random Name</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Sharding</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Move File</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">StorageResult</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISKS -->
+    <section id="disks" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Disks</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Public vs Private</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Two default disks with important differences:
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-3 text-left">Property</th>
+              <th class="px-3 py-3 text-left">public</th>
+              <th class="px-3 py-3 text-left">private</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2">Physical path</td><td class="px-3 py-2 font-mono text-xs">public/uploads/</td><td class="px-3 py-2 font-mono text-xs">Storage/private/</td></tr>
+            <tr><td class="px-3 py-2">Direct URL</td><td class="px-3 py-2">✅ Available</td><td class="px-3 py-2">❌ Not available (null)</td></tr>
+            <tr><td class="px-3 py-2">htaccess</td><td class="px-3 py-2">✅ Automatic</td><td class="px-3 py-2">❌ Not needed</td></tr>
+            <tr><td class="px-3 py-2">Use case</td><td class="px-3 py-2">Avatar, cover, gallery</td><td class="px-3 py-2">Invoice, contract, ID</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ Downloading Private Files</div>
+        For private files, you need to build a route and a controller:
+        <div class="code-block mt-2">
+          <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$router->get('/files/{path}', 'FileController@download', null, [
+    'Core\Middleware\AuthMiddleware',
+]);
+
+// In FileController
+public function download(Request $request, string $path): Response
+{
+    $storage = $this->app->storage()->disk('private');
+
+    if (!$storage->exists($path)) {
+        throw new NotFoundException();
+    }
+
+    // authorization: verify the user has access
+    return Response::download($storage->absolutePath($path));
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- STORING -->
+    <section id="storing" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Files</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Storing Files</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        The <code>store()</code> method accepts only a valid <code>UploadedFile</code>.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$file = $data['avatar'];   // UploadedFile
+
+$result = $this->app->storage()->store($file, 'avatars');
+
+// $result is a StorageResult:
+echo $result->path;   // 'avatars/ab/cd/abcdef.jpg'
+echo $result->url;    // '/uploads/avatars/ab/cd/abcdef.jpg'
+echo $result->disk;   // 'public'
+echo $result->size;   // 45231
+echo $result->mime;   // 'image/jpeg'
+echo $result->originalName;   // 'My Photo.jpg'
+
+// Custom name (sanitized)
+$result = $storage->store($file, 'docs', 'contract-2026');</code></pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ Custom Name = Risk</div>
+        Only if you're pulling the name from a trusted source (like a database ID). Never pass the user's name directly.
+        For full security, use the default random naming.
+      </div>
+    </section>
+
+    <!-- NAMING & SHARDING -->
+    <section id="naming" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Safe Naming & Sharding</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Safe Naming</h3>
+      <div class="space-y-3 mb-6">
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">1. Random name</div>
+          <div class="method-desc">16 bytes hex → 32 characters. Never uses the user's name.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">2. Extension from MIME</div>
+          <div class="method-desc">The extension comes from the real MIME type, not the user's filename.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">3. Preserve originalName</div>
+          <div class="method-desc">The original name is preserved in StorageResult.</div>
+        </div>
+      </div>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// User input: '../../etc/passwd.php'
+// Final name on disk: 'f3a8b2c1d4e5...jpg'   ← fully safe
+
+// User input: 'shell.php'
+// Final extension: 'jpg' (from MIME image/jpeg)</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Sharding</h3>
+      <p class="text-sm text-slate-600 mb-3">
+        When file count exceeds 10,000, a single folder slows down. Solution: sharding.
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-3 text-left">Value</th>
+              <th class="px-3 py-3 text-left">Result</th>
+              <th class="px-3 py-3 text-left">Use case</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2 font-mono">0</td><td class="px-3 py-2 font-mono text-xs">file.jpg</td><td class="px-3 py-2">&lt; 1,000 files</td></tr>
+            <tr><td class="px-3 py-2 font-mono">1</td><td class="px-3 py-2 font-mono text-xs">ab/file.jpg</td><td class="px-3 py-2">&lt; 10,000 files</td></tr>
+            <tr><td class="px-3 py-2 font-mono">2</td><td class="px-3 py-2 font-mono text-xs">ab/cd/file.jpg</td><td class="px-3 py-2">10k - 1M files</td></tr>
+            <tr><td class="px-3 py-2 font-mono">3</td><td class="px-3 py-2 font-mono text-xs">ab/cd/ef/file.jpg</td><td class="px-3 py-2">&gt; 1M files</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- IMAGE -->
+    <section id="image" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Images</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Image Class</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Storage/Image.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        A wrapper over GD for image processing. Independent of Storage so it can be used standalone.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">static open(string $path): self</span><div class="method-desc">Supports: JPG, PNG, GIF, WebP, BMP.</div></div>
+        <div class="method"><span class="method-sig">fit(int $w, int $h): static</span><div class="method-desc">Fit inside the box (no crop).</div></div>
+        <div class="method"><span class="method-sig">fill(int $w, int $h, string $anchor = 'center'): static</span><div class="method-desc">Fill the box (with crop).</div></div>
+        <div class="method"><span class="method-sig">resize(int $w, int $h): static</span><div class="method-desc">To an exact size (may distort).</div></div>
+        <div class="method"><span class="method-sig">scale(float $factor): static</span></div>
+        <div class="method"><span class="method-sig">rotate(int $degrees): static</span></div>
+        <div class="method"><span class="method-sig">quality(int $q): static</span><div class="method-desc">Quality 1-100 (for JPG/WebP).</div></div>
+        <div class="method"><span class="method-sig">save(string $path): bool</span></div>
+        <div class="method"><span class="method-sig">output(): void</span><div class="method-desc">Output directly to the browser (with headers).</div></div>
+        <div class="method"><span class="method-sig">width() / height() / mimeType()</span></div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Storage\Image;
+
+// Open + chain
+Image::open('/path/to/photo.jpg')
+    ->fit(800, 600)
+    ->quality(90)
+    ->save('/path/to/resized.jpg');
+
+// Avatar with top crop
+Image::open($path)->fill(200, 200, 'top')->save($out);
+
+// Cover with center crop
+Image::open($path)->fill(1200, 400, 'center')->save($out);</code></pre>
+      </div>
+    </section>
+
+    <!-- VARIANTS -->
+    <section id="variants" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Image Variants</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        With <code>storeImage()</code> you can generate multiple variants of an image:
+      </p>
+
+      <div class="method mb-6">
+        <span class="method-sig">storeImage(UploadedFile $file, string $dir = '', array $variants = []): StorageResult</span>
+        <div class="method-desc">
+          <b>$variants:</b> <code>['name' =&gt; [width, height, mode]]</code><br>
+          <b>mode:</b> <code>'fit'</code> (default), <code>'fill'</code>, <code>'resize'</code>, <code>'scale'</code>
+        </div>
+      </div>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$result = $storage->storeImage(
+    file:     $data['avatar'],
+    dir:      'avatars',
+    variants: [
+        'thumb'  => [100, 100, 'fill'],     // square
+        'medium' => [400, 400, 'fit'],      // proportional
+    ]
+);
+
+// Access variants
+$thumb = $result->variant('thumb');
+echo $thumb['url'];</code></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Automatic Naming</div>
+        Variants get a suffix: <code>abcdef.jpg</code> → <code>abcdef_thumb.jpg</code>, <code>abcdef_medium.jpg</code>
+      </div>
+    </section>
+
+    <!-- SECURITY -->
+    <section id="security" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Security</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Path Traversal Protection</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Storage validates every input:
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">1. No <code>..</code></div>
+          <div class="method-desc"><code>../../etc/passwd</code> ← StorageException</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">2. No absolute paths</div>
+          <div class="method-desc"><code>/etc/passwd</code> ← StorageException</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">3. No null bytes</div>
+          <div class="method-desc"><code>file\0.php</code> ← StorageException</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">4. Symlink check</div>
+          <div class="method-desc">Before deleting, symlinks are checked.</div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Automatic htaccess</h3>
+      <p class="text-sm text-slate-600 mb-3">
+        When a disk is created with <code>public=true</code>, a <code>.htaccess</code> is placed automatically:
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-apache">&lt;FilesMatch "\.(php|phtml|phar|php3|php4|php5|php7|php8|inc|htaccess|htpasswd|sh|bash|bat|cmd|exe|pl|py|cgi|asp|aspx|jsp)$"&gt;
+    Require all denied
+&lt;/FilesMatch&gt;
+
+&lt;IfModule mod_headers.c&gt;
+    Header set X-Content-Type-Options "nosniff"
+    Header set Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'"
+&lt;/IfModule&gt;
+
+&lt;IfModule mod_php.c&gt;
+    php_flag engine off
+&lt;/IfModule&gt;
+
+Options -ExecCGI -Indexes</code></pre>
+      </div>
+
+      <div class="callout callout-danger">
+        <div class="callout-title">🚨 Why It Matters</div>
+        If an attacker uploads a PHP file, they can execute arbitrary code. This htaccess blocks that.
+      </div>
+
+      <div class="callout callout-warn mt-3">
+        <div class="callout-title">⚠️ Nginx</div>
+        If you use Nginx, htaccess doesn't apply. Configure it at the server level:
+        <div class="code-block mt-2">
+          <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">location ~* /uploads/.*\.(php|phtml|phar)$ {
+    deny all;
+    return 403;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTEGRATION -->
+    <section id="integration" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Integration</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">In a Controller</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Complete example of avatar upload:
+      </p>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class ProfileController extends Controller
+{
+    public function updateAvatar(Request $request): Response
+    {
+        $data = $this->validate($request, [
+            'avatar' => 'required|image|max:2048',
+        ]);
+
+        $storage = $this->app->storage();
+
+        // Store with variants
+        $result = $storage->storeImage(
+            file:     $data['avatar'],
+            dir:      "avatars/{$this->auth->id()}",
+            variants: [
+                'thumb'  => [100, 100, 'fill'],
+                'medium' => [300, 300, 'fit'],
+            ]
+        );
+
+        // Delete the previous avatar
+        $user = $this->auth->user();
+        if ($user->avatar) {
+            $storage->delete($user->avatar);
+        }
+
+        // Save the new one
+        $user->update([
+            'avatar'        => $result->path,
+            'avatar_thumb'  => $result->variant('thumb')['path'],
+            'avatar_medium' => $result->variant('medium')['path'],
+        ]);
+
+        return $this->success([
+            'url'    => $result->url,
+            'thumb'  => $result->variant('thumb')['url'],
+            'medium' => $result->variant('medium')['url'],
+        ]);
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">API Reference</h2>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">StorageManager</h3>
+          <span class="file-path">Core/Storage/StorageManager.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">disk(?string $name = null): DriverInterface</span></div>
+          <div class="method"><span class="method-sig">store(UploadedFile $file, string $dir = ''): StorageResult</span></div>
+          <div class="method"><span class="method-sig">put() / get() / exists() / delete()</span></div>
+          <div class="method"><span class="method-sig">url() / path() / size() / mimeType()</span></div>
+          <div class="method"><span class="method-sig">files() / makeDirectory() / deleteDirectory()</span></div>
+          <div class="method"><span class="method-sig">image(string $path): Image</span></div>
+          <div class="method"><span class="method-sig">storeImage(UploadedFile $file, string $dir = '', array $variants = []): StorageResult</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Image</h3>
+          <span class="file-path">Core/Storage/Image.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">static open(string $path): self</span></div>
+          <div class="method"><span class="method-sig">fit() / fill() / resize() / scale() / rotate() / quality()</span></div>
+          <div class="method"><span class="method-sig">save(string $path): bool / output(): void</span></div>
+          <div class="method"><span class="method-sig">width() / height() / mimeType()</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">StorageResult</h3>
+          <span class="file-path">Core/Storage/StorageResult.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">Properties: $disk, $path, $url, $size, $mime, $originalName, $variants</span></div>
+          <div class="method"><span class="method-sig">toArray(): array</span></div>
+          <div class="method"><span class="method-sig">variant(string $name): ?array</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="recipes" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Recipes</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">👤 User Avatar With Variants</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$data = $this->validate($request, [
+    'avatar' => 'required|image|max:2048',
+]);
+
+$result = $this->app->storage()->storeImage(
+    file:     $data['avatar'],
+    dir:      "avatars/{$user->id}",
+    variants: [
+        'thumb'  => [100, 100, 'fill'],
+        'medium' => [300, 300, 'fit'],
+    ]
+);
+
+$user->update([
+    'avatar'        => $result->path,
+    'avatar_thumb'  => $result->variant('thumb')['path'],
+    'avatar_medium' => $result->variant('medium')['path'],
+]);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">📄 Private Invoice Upload</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$data = $this->validate($request, [
+    'invoice' => 'required|file|mimes:pdf|max:10240',
+]);
+
+$result = $this->app->storage()
+    ->disk('private')
+    ->store($data['invoice'], "invoices/{$userId}");
+
+Invoice::create([
+    'user_id' => $userId,
+    'path'    => $result->path,
+    'size'    => $result->size,
+]);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🧹 Cleaning Up Orphan Files</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Cron every night
+$storage = app()->storage();
+
+$filesOnDisk = $storage->files('avatars');
+
+$filesInDb = User::whereNotNull('avatar')
+    ->pluck('avatar')
+    ->toArray();
+
+$orphans = array_diff($filesOnDisk, $filesInDb);
+
+foreach ($orphans as $path) {
+    $storage->delete($path);
+}
+
+Log::info('Cleaned ' . count($orphans) . ' orphan files');</code></pre>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">FAQ</h2>
+
+      <div class="space-y-4">
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What's the difference between public and private?</div>
+          <div class="method-desc">
+            <b>public:</b> accessible via a direct URL — good for avatars, galleries.<br>
+            <b>private:</b> only downloadable through a Controller — good for invoices, contracts, IDs.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why is the filename random?</div>
+          <div class="method-desc">
+            Because if the user's name were used: XSS risk from filename, path traversal, and users could guess others' files.
+            The original name is preserved in <code>originalName</code>.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What is sharding and why is it needed?</div>
+          <div class="method-desc">
+            Some filesystems slow down with more than ~10k files per folder. Sharding spreads files across subdirectory levels.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What if a private file is opened directly?</div>
+          <div class="method-desc">
+            The file is in <code>Storage/private/</code>, which is <b>outside</b> of <code>public/</code>.
+            The web server can't touch it. The only way is through a Controller.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I store files in the database?</div>
+          <div class="method-desc">
+            Store only <code>path</code>, not <code>url</code>. Fetch the URL when needed via <code>$storage-&gt;url($path)</code>.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What if I don't have GD?</div>
+          <div class="method-desc">
+            Storage works without GD. Only <code>Image::open()</code> and <code>storeImage()</code> throw an error.
+            Everything else (store, read, delete) is fine.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-8 pb-16 border-t border-slate-200">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="text-sm text-slate-500">
+          <div class="font-semibold text-slate-700 mb-0.5">Storage · Anvil v1.0.0</div>
+          <div>© 2026 · MIT License</div>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="queue.html" class="text-slate-500 hover:text-amber-600 transition">← Queue</a>
+          <a href="view.html" class="text-slate-500 hover:text-amber-600 transition">Next: View →</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script src="assets/sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auth — Anvil Documentation</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Vazirmatn', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+    colors: { brand: { 50:'#fffbeb',100:'#fef3c7',500:'#f59e0b',600:'#d97706',700:'#b45309',900:'#78350f' } }
+  } }
+}
+</script>
+
+<style>
+  body { font-family: 'Vazirmatn', sans-serif; -webkit-font-smoothing: antialiased; }
+  pre code.hljs { direction: ltr; text-align: left; border-radius: .75rem; font-size: .82rem; line-height: 1.7; padding: 1.15rem 1.25rem; font-family: 'JetBrains Mono', ui-monospace, monospace; background: #0f172a !important; }
+  code:not(pre code) { direction: ltr; display: inline-block; padding: .08rem .45rem; border-radius: .35rem; background: #fffbeb; color: #b45309; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .82em; font-weight: 500; border: 1px solid #fef3c7; }
+  .code-block { position: relative; }
+  .copy-btn { position: absolute; top: .55rem; right: .55rem; background: rgba(255,255,255,.06); color: #94a3b8; border: 1px solid rgba(255,255,255,.08); padding: .22rem .55rem; border-radius: .4rem; font-size: .68rem; cursor: pointer; transition: all .15s; font-family: 'Vazirmatn', sans-serif; }
+  .copy-btn:hover { background: rgba(255,255,255,.12); color: #e2e8f0; }
+  .copy-btn.copied { background: #10b981; color: #fff; border-color: #10b981; }
+  .nav-link { transition: all .12s; position: relative; padding: .4rem .75rem; border-radius: .5rem; display: block; font-size: .875rem; color: #475569; }
+  .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+  .nav-link.active { background: #fffbeb; color: #b45309; font-weight: 600; }
+  .nav-link.active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: #f59e0b; border-radius: 3px; }
+  .nav-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 5rem; }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: .375rem; font-size: .72rem; font-weight: 600; letter-spacing: .01em; }
+  .badge-amber   { background: #fef3c7; color: #78350f; }
+  .badge-blue    { background: #dbeafe; color: #1e40af; }
+  .badge-emerald { background: #d1fae5; color: #065f46; }
+  .badge-slate   { background: #f1f5f9; color: #334155; }
+  .method { padding: 1rem; border-radius: .65rem; border: 1px solid #e2e8f0; background: #fff; transition: all .15s; }
+  .method:hover { border-color: #fde68a; }
+  .method-sig { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: #b45309; font-weight: 600; direction: ltr; display: block; margin-bottom: .35rem; }
+  .method-desc { font-size: .85rem; color: #64748b; line-height: 1.6; }
+  .method-returns { font-size: .75rem; color: #64748b; margin-top: .35rem; display: inline-block; padding: .1rem .4rem; border-radius: .3rem; background: #f8fafc; border: 1px solid #e2e8f0; }
+  .callout { padding: 1rem 1.15rem; border-radius: .65rem; border-left: 3px solid; font-size: .875rem; line-height: 1.7; }
+  .callout-info   { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+  .callout-tip    { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+  .callout-warn   { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .callout-danger { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .callout-title { font-weight: 700; margin-bottom: .3rem; }
+  .file-path { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: #64748b; padding: .2rem .5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .35rem; display: inline-block; direction: ltr; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  .flow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; direction: ltr; }
+  .flow-box { padding: .6rem 1rem; border-radius: .5rem; background: white; border: 1px solid #e2e8f0; font-size: .8rem; font-weight: 600; color: #334155; }
+  .flow-box.active { background: #f43f5e; color: white; border-color: #f43f5e; }
+  .flow-arrow { color: #94a3b8; font-size: 1.2rem; }
+</style>
+</head>
+
+<body class="bg-white text-slate-800" x-data="{ mobileMenu: false }">
+
+<!-- HEADER -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-lg border-b border-slate-200">
+  <div class="max-w-screen-2xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button @click="mobileMenu = !mobileMenu" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-xs font-bold shrink-0">A</div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 text-sm leading-tight truncate">Anvil</div>
+          <div class="text-[10px] text-amber-600 leading-tight font-medium">Documentation</div>
+        </div>
+      </a>
+      <span class="hidden sm:inline-flex badge badge-slate">v1.0.0</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="https://github.com/your-username/anvil" target="_blank" rel="noopener"
+         class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.1.79-.25.79-.55v-2c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.9-.39 2.88-.39.98 0 1.96.13 2.88.39 2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.77 1.06.77 2.14v3.17c0 .31.21.66.8.55C20.21 21.42 23.5 17.1 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="index.html#install" class="px-3.5 py-1.5 text-sm rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium">Install</a>
+    </div>
+  </div>
+</header>
+
+<div class="pt-14 max-w-screen-2xl mx-auto flex">
+
+  <!-- SIDEBAR -->
+  <aside class="fixed lg:sticky top-14 inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 overflow-y-auto h-[calc(100vh-3.5rem)] transform transition-transform lg:translate-x-0 shrink-0"
+    :class="mobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+    <nav class="p-4 space-y-0.5">
+      <div class="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overview</div>
+      <a href="index.html" class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Home</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Core</div>
+      <a href="kernel.html"   class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Kernel</a>
+      <a href="database.html" class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Database</a>
+      <a href="model.html"    class="nav-link"><span class="nav-dot" style="background:#8b5cf6"></span>Model</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">HTTP</div>
+      <a href="http.html"      class="nav-link"><span class="nav-dot" style="background:#10b981"></span>HTTP</a>
+      <a href="auth.html"      class="nav-link"><span class="nav-dot" style="background:#f43f5e"></span>Auth</a>
+      <a href="validator.html" class="nav-link"><span class="nav-dot" style="background:#14b8a6"></span>Validator</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Features</div>
+      <a href="cache.html"   class="nav-link"><span class="nav-dot" style="background:#d946ef"></span>Cache</a>
+      <a href="queue.html"   class="nav-link"><span class="nav-dot" style="background:#84cc16"></span>Queue</a>
+      <a href="storage.html" class="nav-link"><span class="nav-dot" style="background:#f97316"></span>Storage</a>
+      <a href="view.html"    class="nav-link"><span class="nav-dot" style="background:#06b6d4"></span>View</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tooling</div>
+      <a href="log.html"     class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Log</a>
+      <a href="console.html" class="nav-link"><span class="nav-dot" style="background:#64748b"></span>Console</a>
+    </nav>
+  </aside>
+
+  <div x-show="mobileMenu" @click="mobileMenu=false" x-transition.opacity class="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-10 max-w-3xl">
+
+    <!-- INTRO -->
+    <section id="intro" class="mb-16">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="badge badge-amber">Stable</span>
+        <span class="badge badge-blue">PHP 8.2+</span>
+        <span class="badge badge-emerald">Security-First</span>
+        <span class="badge badge-slate">Zero Dependencies</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-5 leading-tight">
+        Authentication & Security<br>in a single module
+      </h1>
+
+      <p class="text-lg text-slate-600 leading-8 mb-8">
+        Auth provides a complete security layer: encrypted sessions, bcrypt-based auth,
+        CSRF protection, rate limiting, Remember Me with token rotation, and full RBAC with role and permission support.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mb-10">
+        <a href="#installation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium text-sm">
+          Get Started
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#api" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-700 transition font-medium text-sm">
+          API Reference
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🔐</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Auth + Session</div>
+          <div class="text-xs text-slate-500 leading-5">Login, bcrypt, AES encryption</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🛡️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">CSRF + Rate Limit</div>
+          <div class="text-xs text-slate-500 leading-5">Atomic rate limiter, constant-time</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">👥</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">RBAC</div>
+          <div class="text-xs text-slate-500 leading-5">Role + Permission + Pivot</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="installation" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Installation</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Auth builds on top of the Kernel (Container + Config) and Database modules.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Directory Structure</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">your-project/
+├── Core/
+│   ├── Session.php
+│   ├── Auth/
+│   │   ├── Auth.php
+│   │   ├── Csrf.php
+│   │   ├── RateLimiter.php
+│   │   ├── RememberMe.php
+│   │   └── Rbac.php
+│   └── Middleware/
+│       ├── MiddlewareInterface.php
+│       ├── AuthMiddleware.php
+│       ├── GuestMiddleware.php
+│       ├── CsrfMiddleware.php
+│       └── RbacMiddleware.php
+└── Config/
+    ├── auth.php
+    └── session.php</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Requirements</h3>
+      <div class="grid sm:grid-cols-2 gap-3 mb-6">
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">ext-openssl</div>
+          <div class="method-desc">For session encryption</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">ext-pdo_mysql</div>
+          <div class="method-desc">For RateLimiter and RememberMe</div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Database Tables</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// In a migration
+$s->create('rate_limits', function (Blueprint $t) {
+    $t->id();
+    $t->string('key_hash', 64)->unique();
+    $t->integer('attempts')->default(1);
+    $t->datetime('expires_at');
+    $t->timestamp('created_at')->default('CURRENT_TIMESTAMP');
+});
+
+$s->create('remember_tokens', function (Blueprint $t) {
+    $t->id();
+    $t->unsignedBigInteger('user_id');
+    $t->string('token_hash', 64)->unique();
+    $t->datetime('expires_at');
+    $t->timestamp('created_at')->default('CURRENT_TIMESTAMP');
+});
+
+$s->create('roles', function (Blueprint $t) {
+    $t->id();
+    $t->string('name', 50)->unique();
+    $t->string('label', 100);
+    $t->timestamps();
+});
+
+$s->create('permissions', function (Blueprint $t) {
+    $t->id();
+    $t->string('name', 100)->unique();
+    $t->string('label', 150);
+    $t->timestamps();
+});
+
+$s->create('user_roles', function (Blueprint $t) {
+    $t->foreignId('user_id')->constrained()->onDelete('cascade');
+    $t->foreignId('role_id')->constrained()->onDelete('cascade');
+    $t->primary(['user_id', 'role_id']);
+});
+
+$s->create('permission_role', function (Blueprint $t) {
+    $t->foreignId('permission_id')->constrained()->onDelete('cascade');
+    $t->foreignId('role_id')->constrained()->onDelete('cascade');
+    $t->primary(['permission_id', 'role_id']);
+});</code></pre>
+      </div>
+
+      <div class="callout callout-info mt-4">
+        <div class="callout-title">📘 Naming Convention</div>
+        The pivot table is named <code>user_roles</code> (alphabetical). This is set as the default in the <code>Rbac</code> constructor.
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Quick Start</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Set up an authentication system in 3 steps.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">1. Register in the Container</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// In Application::registerServices()
+$this->container->singleton(Session::class, fn() => new Session(
+    $this->config->get('session', [])
+));
+
+$this->container->singleton(Csrf::class,
+    fn($c) => new Csrf($c->make(Session::class)));
+
+$this->container->singleton(RateLimiter::class,
+    fn($c) => new RateLimiter($c->make(Database::class)));
+
+$this->container->singleton(RememberMe::class,
+    fn($c) => new RememberMe($c->make(Database::class)));
+
+$this->container->singleton(Rbac::class,
+    fn($c) => new Rbac($c->make(Database::class)));
+
+$this->container->singleton(Auth::class, fn($c) => new Auth(
+    session:     $c->make(Session::class),
+    remember:    $c->make(RememberMe::class),
+    rateLimiter: $c->make(RateLimiter::class),
+    userClass:   \App\Models\User::class,
+    config:      $this->config->get('auth', [])
+));</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">2. Controller</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class AuthController extends Controller
+{
+    public function login(Request $request): Response
+    {
+        $email    = $request->input('email');
+        $password = $request->input('password');
+        $remember = (bool) $request->input('remember');
+
+        if (!$this->auth->attempt($email, $password, $remember)) {
+            return $this->error('Invalid email or password', 401);
+        }
+
+        return $this->redirect('/dashboard');
+    }
+
+    public function logout(): Response
+    {
+        $this->auth->logout();
+        return $this->redirect('/login');
+    }
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">3. Routes</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$router->post('/login', 'AuthController@login', null, [
+    'Core\Middleware\GuestMiddleware',
+]);
+
+$router->post('/logout', 'AuthController@logout', null, [
+    'Core\Middleware\AuthMiddleware',
+]);
+
+$router->get('/dashboard', 'DashboardController@index', null, [
+    'Core\Middleware\AuthMiddleware',
+]);</code></pre>
+      </div>
+    </section>
+
+    <!-- FLOW -->
+    <section id="flow" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Full Auth Flow</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        From the moment the user submits the login form to redirecting back to the dashboard:
+      </p>
+
+      <div class="space-y-4 mb-8">
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">1</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">POST /login</div>
+            <div class="text-sm text-slate-600">The Router receives the request; GuestMiddleware ensures the user is not already logged in.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">2</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">CsrfMiddleware (if enabled)</div>
+            <div class="text-sm text-slate-600">The token is checked against <code>_token</code> or the <code>X-CSRF-TOKEN</code> header.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">3</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Auth::attempt()</div>
+            <div class="text-sm text-slate-600">
+              <b>3.1</b> RateLimiter verifies the account is not locked.<br>
+              <b>3.2</b> The user is loaded from the database.<br>
+              <b>3.3</b> <code>password_verify</code> is always called (even when the user does not exist — using a dummy hash).
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">4</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">On success: Auth::login()</div>
+            <div class="text-sm text-slate-600">
+              <b>4.1</b> The session is regenerated (session fixation prevention).<br>
+              <b>4.2</b> <code>auth_user_id</code> is stored in the session.<br>
+              <b>4.3</b> If "Remember" is checked, a new token is created.
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">5</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">On failure: RateLimiter::hit()</div>
+            <div class="text-sm text-slate-600">The attempt counter increments. After the threshold, a temporary lockout is applied.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">6</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Response</div>
+            <div class="text-sm text-slate-600">Redirect to /dashboard, or an error with status 401.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-xl bg-slate-900 overflow-x-auto">
+        <div class="flow text-slate-100">
+          <div class="flow-box">Login Form</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Router</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Guest + CSRF</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box active">Auth::attempt</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">RateLimit Check</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Password Verify</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Session Regenerate</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Redirect</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSION -->
+    <section id="session" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Session</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Session</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Session.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        Session management with AES-256-CBC encryption + HMAC-SHA256. All session data is transparently encrypted.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Configuration</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Config/session.php
+return [
+    'name'           => 'anvil_session',
+    'lifetime'       => 7200,              // 2 hours
+    'path'           => '/',
+    'domain'         => '',
+    'secure'         => true,               // HTTPS only
+    'httponly'       => true,               // Not accessible from JS
+    'same_site'      => 'Lax',              // Strict | Lax | None
+    'encrypt'        => true,               // Enable encryption
+    'encryption_key' => $_ENV['APP_KEY'],   // 32 bytes
+    'cipher'         => 'aes-256-cbc',
+];</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">API</h3>
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">start(): void</span></div>
+        <div class="method"><span class="method-sig">get(string $key, mixed $default = null): mixed</span></div>
+        <div class="method"><span class="method-sig">set(string $key, mixed $value): void</span></div>
+        <div class="method"><span class="method-sig">has(string $key): bool</span></div>
+        <div class="method"><span class="method-sig">forget(string $key): void</span></div>
+        <div class="method"><span class="method-sig">flush(): void</span></div>
+        <div class="method"><span class="method-sig">all(): array</span></div>
+        <div class="method"><span class="method-sig">regenerate(bool $deleteOld = true): void</span></div>
+        <div class="method"><span class="method-sig">destroy(): void</span></div>
+        <div class="method"><span class="method-sig">flash(string $key, mixed $value): void</span><div class="method-desc">Stores a one-time value.</div></div>
+        <div class="method"><span class="method-sig">getFlash(string $key, mixed $default = null): mixed</span><div class="method-desc">Reads and removes.</div></div>
+        <div class="method"><span class="method-sig">hasFlash(string $key): bool</span></div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$session = $app->make(Session::class);
+
+// Set
+$session->set('cart_id', 42);
+
+// Get
+$cartId = $session->get('cart_id');
+
+// Flash (one-time)
+$session->flash('success', 'Payment was successful');
+
+// On the next view
+$msg = $session->getFlash('success');   // → returns null the second time</code></pre>
+      </div>
+
+      <div class="callout callout-warn mt-4">
+        <div class="callout-title">⚠️ Encryption Key</div>
+        The key must be 32 random bytes. Generate one with:
+        <div class="code-block mt-2">
+          <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">php -r "echo bin2hex(random_bytes(32));"</code></pre>
+        </div>
+        And store it in <code>.env</code>: <code>APP_KEY=...</code>
+      </div>
+
+      <div class="callout callout-danger mt-3">
+        <div class="callout-title">🚨 If you rotate APP_KEY</div>
+        All active sessions are invalidated. Users must log in again.
+      </div>
+    </section>
+
+    <!-- AUTH -->
+    <section id="auth-core" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Auth</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Auth</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Auth/Auth.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        Manages login, logout, and authentication checks. Includes bcrypt support, timing attack protection, and built-in rate limiting.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Configuration</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Config/auth.php
+return [
+    'identifier'   => 'email',           // Login field
+    'password'     => 'password',        // Password column in the user table
+    'session_key'  => 'auth_user_id',    // Session key
+    'max_attempts' => 5,                 // Maximum failed attempts
+    'decay'        => 900,               // 15-minute lockout
+    'bcrypt_cost'  => 12,                // bcrypt cost
+];</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Login & Logout</h3>
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">attempt(string $identifier, string $password, bool $remember = false): bool</span><div class="method-desc">Attempts a login. Handles the complete security cycle.</div></div>
+        <div class="method"><span class="method-sig">login(Model $user, bool $remember = false): void</span><div class="method-desc">Direct login (after manual confirmation).</div></div>
+        <div class="method"><span class="method-sig">loginUsingId(int|string $id, bool $remember = false): bool</span></div>
+        <div class="method"><span class="method-sig">logout(): void</span></div>
+        <div class="method"><span class="method-sig">user(): ?Model</span></div>
+        <div class="method"><span class="method-sig">id(): mixed</span></div>
+        <div class="method"><span class="method-sig">check(): bool / guest(): bool</span></div>
+        <div class="method"><span class="method-sig">viaRemember(): bool</span></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Password Management</h3>
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">hashPassword(string $password): string</span></div>
+        <div class="method"><span class="method-sig">verifyPassword(string $password, string $hash): bool</span></div>
+        <div class="method"><span class="method-sig">needsRehash(string $hash): bool</span></div>
+        <div class="method"><span class="method-sig">validateCredentials(string $identifier, string $password): ?Model</span><div class="method-desc">Checks credentials without logging in.</div></div>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">✅ Timing Attack Protection</div>
+        In <code>Auth::__construct</code>, a <b>dummy hash</b> is created. In <code>attempt()</code>, <code>password_verify</code> is <b>always</b> called — even when the user doesn't exist. Result: response time is identical for existing and non-existing users.
+      </div>
+    </section>
+
+    <!-- CSRF -->
+    <section id="csrf" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">CSRF</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">CSRF Protection</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Auth/Csrf.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        Generates a 64-character token and verifies it using <code>hash_equals</code> (constant-time).
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">token(): string</span><div class="method-desc">Returns the current token, generating one if needed. Idempotent.</div></div>
+        <div class="method"><span class="method-sig">verify(?string $token): bool</span><div class="method-desc">Constant-time comparison.</div></div>
+        <div class="method"><span class="method-sig">rotate(): string</span><div class="method-desc">Generates a new token (after login/logout).</div></div>
+      </div>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">&lt;form method="POST" action="/posts"&gt;
+    &lt;input type="hidden" name="_token" value="{{ csrf_token }}"&gt;
+    &lt;input type="text" name="title"&gt;
+    &lt;button&gt;Save&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📘 In Views</div>
+        <code>csrf_token</code> is automatically passed to all views.
+      </div>
+    </section>
+
+    <!-- RATE LIMITER -->
+    <section id="rate" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Rate Limit</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Rate Limiter</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Auth/RateLimiter.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        Database-backed rate limiter with <b>Atomic Upsert</b> and <b>Rolling Window</b>.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">tooManyAttempts(string $key, int $max, int $decay): bool</span></div>
+        <div class="method"><span class="method-sig">attempts(string $key, int $decay = 900): int</span></div>
+        <div class="method"><span class="method-sig">hit(string $key, int $decay = 900): void</span><div class="method-desc">Records a single attempt. Atomic and race-condition safe.</div></div>
+        <div class="method"><span class="method-sig">clear(string $key): void</span></div>
+        <div class="method"><span class="method-sig">availableIn(string $key): int</span><div class="method-desc">Seconds until the lock is released.</div></div>
+        <div class="method"><span class="method-sig">purgeExpired(): int</span><div class="method-desc">Use with cron.</div></div>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">🔒 Atomic Upsert</div>
+        Uses <code>INSERT ... ON DUPLICATE KEY UPDATE</code> — atomic in MySQL. Two concurrent requests cannot create two rows.
+      </div>
+
+      <div class="callout callout-tip mt-3">
+        <div class="callout-title">📈 Rolling Window</div>
+        On each <code>hit()</code>, <code>expires_at</code> is extended. An attacker cannot wait for the lock to expire — every attempt shifts the window forward.
+      </div>
+    </section>
+
+    <!-- REMEMBER ME -->
+    <section id="remember" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Remember Me</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Remember Me</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Auth/RememberMe.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        With Token Rotation — each time a token is used, a new one is issued. If a token is stolen, it can only be used once.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">remember(int $userId): void</span><div class="method-desc">Creates a token + secure cookie.</div></div>
+        <div class="method"><span class="method-sig">recall(): ?int</span><div class="method-desc">Reads, validates, and <b>rotates</b> the token.</div></div>
+        <div class="method"><span class="method-sig">forget(): void</span></div>
+        <div class="method"><span class="method-sig">purgeExpired(): int</span></div>
+      </div>
+
+      <div class="callout callout-danger">
+        <div class="callout-title">🚨 Why Token Rotation Matters</div>
+        Without rotation: a 30-day token leaks → 30 days of abuse.<br>
+        With rotation: a leaked token → usable once, then invalidated.
+      </div>
+    </section>
+
+    <!-- RBAC -->
+    <section id="rbac" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">RBAC</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">RBAC</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Auth/Rbac.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        Role and permission management. Users ← roles (many-to-many) → permissions (many-to-many).
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">users ─── user_roles ─── roles ─── permission_role ─── permissions
+         (pivot)                (pivot)</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">API</h3>
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">roles(int|string $userId): array</span></div>
+        <div class="method"><span class="method-sig">permissions(int|string $userId): array</span></div>
+        <div class="method"><span class="method-sig">hasRole($userId, string $role): bool</span></div>
+        <div class="method"><span class="method-sig">hasAnyRole($userId, array $roles): bool</span></div>
+        <div class="method"><span class="method-sig">hasAllRoles($userId, array $roles): bool</span></div>
+        <div class="method"><span class="method-sig">hasPermission($userId, string $perm): bool</span></div>
+        <div class="method"><span class="method-sig">hasAnyPermission($userId, array $perms): bool</span></div>
+        <div class="method"><span class="method-sig">assignRole($userId, $roleId): void</span></div>
+        <div class="method"><span class="method-sig">revokeRole($userId, $roleId): void</span></div>
+        <div class="method"><span class="method-sig">assignPermissionToRole($roleId, $permId): void</span></div>
+        <div class="method"><span class="method-sig">revokePermissionFromRole($roleId, $permId): void</span></div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$rbac = $app->make(Rbac::class);
+
+// Add a role
+$role = Role::create(['name' => 'admin', 'label' => 'Administrator']);
+$rbac->assignRole($user->id, $role->id);
+
+// Check
+if ($rbac->hasRole($user->id, 'admin')) {
+    // ...
+}
+
+// Attach permission to role
+$perm = Permission::create(['name' => 'users.delete', 'label' => 'Delete user']);
+$rbac->assignPermissionToRole($role->id, $perm->id);
+
+// Check permission (through roles)
+if ($rbac->hasPermission($user->id, 'users.delete')) {
+    // ...
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- MIDDLEWARE -->
+    <section id="middleware" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Ready-Made Middleware</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Four middleware classes for router integration.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method">
+          <span class="method-sig">AuthMiddleware</span>
+          <div class="method-desc">If the user is not logged in: JSON 401 or redirect to <code>/login</code>.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">GuestMiddleware</span>
+          <div class="method-desc">If the user is logged in: redirect to <code>/dashboard</code>.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">CsrfMiddleware</span>
+          <div class="method-desc">Runs on POST/PUT/PATCH/DELETE. Reads from <code>_token</code> or <code>X-CSRF-TOKEN</code>. On failure: 419.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">RbacMiddleware</span>
+          <div class="method-desc">Parameter: <code>role:admin</code>, <code>permission:users.delete</code>, <code>roles:admin|editor</code>, or <code>perms:a|b</code>.</div>
+        </div>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📘 RbacMiddleware Parameters</div>
+        <ul class="ml-5 list-disc mt-2 space-y-1">
+          <li><code>role:admin</code> → a specific role</li>
+          <li><code>roles:admin|editor</code> → any of several roles</li>
+          <li><code>permission:users.delete</code> → a specific permission</li>
+          <li><code>perms:users.create|users.delete</code> → any of several permissions</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ROUTES -->
+    <section id="routes" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Routes Example</h2>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Middleware\{AuthMiddleware, GuestMiddleware, CsrfMiddleware, RbacMiddleware};
+
+// ─── Public pages ───
+$router->get('/', 'HomeController@index', 'home');
+
+// ─── Auth ───
+$router->group(['middleware' => [GuestMiddleware::class]], function ($r) {
+    $r->get('/login',    'AuthController@loginForm', 'login');
+    $r->post('/login',   'AuthController@login');
+    $r->get('/register', 'AuthController@registerForm', 'register');
+    $r->post('/register','AuthController@register');
+});
+
+// ─── Protected ───
+$router->group(['middleware' => [AuthMiddleware::class]], function ($r) {
+    $r->get('/dashboard', 'DashboardController@index', 'dashboard');
+    $r->post('/logout',   'AuthController@logout', 'logout');
+
+    // ─── Admin only ───
+    $r->group([
+        'prefix'     => '/admin',
+        'middleware' => [RbacMiddleware::class . ':role:admin'],
+    ], function ($r) {
+        $r->get('/users',         'Admin\UserController@index',   'admin.users');
+        $r->delete('/users/{id}', 'Admin\UserController@destroy', 'admin.users.delete');
+    });
+});
+
+// ─── API with CSRF ───
+$router->group([
+    'prefix'     => '/api',
+    'middleware' => [AuthMiddleware::class, CsrfMiddleware::class],
+], function ($r) {
+    $r->post('/posts',        'Api\PostController@store');
+    $r->put('/posts/{id}',    'Api\PostController@update');
+    $r->delete('/posts/{id}', 'Api\PostController@destroy');
+});</code></pre>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">API Reference</h2>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Session</h3>
+          <span class="file-path">Core/Session.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">__construct(array $config = [])</span></div>
+          <div class="method"><span class="method-sig">start() / get() / set() / has() / forget() / flush() / all()</span></div>
+          <div class="method"><span class="method-sig">regenerate() / destroy()</span></div>
+          <div class="method"><span class="method-sig">flash() / getFlash() / hasFlash()</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Auth</h3>
+          <span class="file-path">Core/Auth/Auth.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">attempt($id, $password, $remember = false): bool</span></div>
+          <div class="method"><span class="method-sig">login(Model $user, $remember = false): void</span></div>
+          <div class="method"><span class="method-sig">loginUsingId($id, $remember = false): bool</span></div>
+          <div class="method"><span class="method-sig">logout() / user() / id() / check() / guest() / viaRemember()</span></div>
+          <div class="method"><span class="method-sig">validateCredentials($id, $password): ?Model</span></div>
+          <div class="method"><span class="method-sig">hashPassword() / verifyPassword() / needsRehash()</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Csrf</h3>
+          <span class="file-path">Core/Auth/Csrf.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">token(): string / verify(?string): bool / rotate(): string</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">RateLimiter</h3>
+          <span class="file-path">Core/Auth/RateLimiter.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">tooManyAttempts() / attempts() / hit() / clear() / availableIn() / purgeExpired()</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">RememberMe</h3>
+          <span class="file-path">Core/Auth/RememberMe.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">remember() / recall() / forget() / purgeExpired()</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Rbac</h3>
+          <span class="file-path">Core/Auth/Rbac.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">roles() / permissions()</span></div>
+          <div class="method"><span class="method-sig">hasRole() / hasAnyRole() / hasAllRoles()</span></div>
+          <div class="method"><span class="method-sig">hasPermission() / hasAnyPermission()</span></div>
+          <div class="method"><span class="method-sig">assignRole() / revokeRole()</span></div>
+          <div class="method"><span class="method-sig">assignPermissionToRole() / revokePermissionFromRole()</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="recipes" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Recipes</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🔐 Registration + Auto Login</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">public function register(Request $request): Response
+{
+    $data = $this->validate($request, [
+        'name'     => 'required|string|max:100',
+        'email'    => 'required|email|unique:users,email',
+        'password' => 'required|min:8',
+    ]);
+
+    $data['password'] = $this->auth->hashPassword($data['password']);
+
+    $user = User::create($data);
+    $this->auth->login($user);
+
+    return $this->redirect('/dashboard');
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🛡️ Change Password</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">public function changePassword(Request $request): Response
+{
+    $user = $this->auth->user();
+
+    if (!$this->auth->validateCredentials(
+        $user->email,
+        $request->input('current')
+    )) {
+        return $this->error('Current password is incorrect', 401);
+    }
+
+    $user->password = $this->auth->hashPassword($request->input('new'));
+    $user->save();
+
+    return $this->success(null, 'Password changed');
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">👥 Admin Panel With RBAC</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$router->group([
+    'prefix'     => '/admin',
+    'middleware' => [
+        AuthMiddleware::class,
+        RbacMiddleware::class . ':role:admin',
+    ],
+], function ($r) {
+    $r->get('/users', 'Admin\UserController@index');
+    $r->get('/settings', 'Admin\SettingsController@index');
+});</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🧹 Cleanup Cron</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Every night at 3 AM
+$app = Application::boot(__DIR__);
+$app->make(RateLimiter::class)->purgeExpired();
+$app->make(RememberMe::class)->purgeExpired();</code></pre>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">FAQ</h2>
+
+      <div class="space-y-4">
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why does <code>attempt()</code> return the same message for a wrong email and a wrong password?</div>
+          <div class="method-desc">
+            To prevent <b>user enumeration</b>. If messages differed, an attacker could determine which emails are registered.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What's the difference between <code>bind</code> and <code>singleton</code> for Session?</div>
+          <div class="method-desc">
+            Session is always a <b>singleton</b> because there is one per request. RateLimiter and RememberMe should also be singletons.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What happens if I rotate APP_KEY in production?</div>
+          <div class="method-desc">
+            All encrypted sessions are invalidated (decryption fails). Users must log in again. No other data is lost.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why is the pivot table named <code>user_roles</code>?</div>
+          <div class="method-desc">
+            Follows the <b>alphabetical</b> convention. Consistency is key.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I log a user out of all devices?</div>
+          <div class="method-desc">
+            <div class="code-block mt-2">
+              <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Remove all remember tokens
+$db->table('remember_tokens')->where('user_id', $userId)->delete();
+
+// Changing the password invalidates all sessions
+$user->password = $auth->hashPassword($newPassword);
+$user->save();</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-8 pb-16 border-t border-slate-200">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="text-sm text-slate-500">
+          <div class="font-semibold text-slate-700 mb-0.5">Auth · Anvil v1.0.0</div>
+          <div>© 2026 · MIT License</div>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="http.html" class="text-slate-500 hover:text-amber-600 transition">← HTTP</a>
+          <a href="validator.html" class="text-slate-500 hover:text-amber-600 transition">Next: Validator →</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script src="assets/sidebar.js"></script>
+</body>
+</html>

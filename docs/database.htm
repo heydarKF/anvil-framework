@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database — Anvil Documentation</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Vazirmatn', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+    colors: { brand: { 50:'#fffbeb',100:'#fef3c7',500:'#f59e0b',600:'#d97706',700:'#b45309',900:'#78350f' } }
+  } }
+}
+</script>
+
+<style>
+  body { font-family: 'Vazirmatn', sans-serif; -webkit-font-smoothing: antialiased; }
+  pre code.hljs { direction: ltr; text-align: left; border-radius: .75rem; font-size: .82rem; line-height: 1.7; padding: 1.15rem 1.25rem; font-family: 'JetBrains Mono', ui-monospace, monospace; background: #0f172a !important; }
+  code:not(pre code) { direction: ltr; display: inline-block; padding: .08rem .45rem; border-radius: .35rem; background: #fffbeb; color: #b45309; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .82em; font-weight: 500; border: 1px solid #fef3c7; }
+  .code-block { position: relative; }
+  .copy-btn { position: absolute; top: .55rem; right: .55rem; background: rgba(255,255,255,.06); color: #94a3b8; border: 1px solid rgba(255,255,255,.08); padding: .22rem .55rem; border-radius: .4rem; font-size: .68rem; cursor: pointer; transition: all .15s; font-family: 'Vazirmatn', sans-serif; }
+  .copy-btn:hover { background: rgba(255,255,255,.12); color: #e2e8f0; }
+  .copy-btn.copied { background: #10b981; color: #fff; border-color: #10b981; }
+  .nav-link { transition: all .12s; position: relative; padding: .4rem .75rem; border-radius: .5rem; display: block; font-size: .875rem; color: #475569; }
+  .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+  .nav-link.active { background: #fffbeb; color: #b45309; font-weight: 600; }
+  .nav-link.active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: #f59e0b; border-radius: 3px; }
+  .nav-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 5rem; }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: .375rem; font-size: .72rem; font-weight: 600; letter-spacing: .01em; }
+  .badge-amber   { background: #fef3c7; color: #78350f; }
+  .badge-blue    { background: #dbeafe; color: #1e40af; }
+  .badge-emerald { background: #d1fae5; color: #065f46; }
+  .badge-slate   { background: #f1f5f9; color: #334155; }
+  .method { padding: 1rem; border-radius: .65rem; border: 1px solid #e2e8f0; background: #fff; transition: all .15s; }
+  .method:hover { border-color: #fde68a; }
+  .method-sig { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: #b45309; font-weight: 600; direction: ltr; display: block; margin-bottom: .35rem; }
+  .method-desc { font-size: .85rem; color: #64748b; line-height: 1.6; }
+  .method-returns { font-size: .75rem; color: #64748b; margin-top: .35rem; display: inline-block; padding: .1rem .4rem; border-radius: .3rem; background: #f8fafc; border: 1px solid #e2e8f0; }
+  .callout { padding: 1rem 1.15rem; border-radius: .65rem; border-left: 3px solid; font-size: .875rem; line-height: 1.7; }
+  .callout-info   { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+  .callout-tip    { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+  .callout-warn   { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .callout-danger { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .callout-title { font-weight: 700; margin-bottom: .3rem; }
+  .file-path { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: #64748b; padding: .2rem .5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .35rem; display: inline-block; direction: ltr; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  .toc-sub { padding-left: 1.5rem; }
+</style>
+</head>
+
+<body class="bg-white text-slate-800" x-data="{ mobileMenu: false }">
+
+<!-- HEADER -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-lg border-b border-slate-200">
+  <div class="max-w-screen-2xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button @click="mobileMenu = !mobileMenu" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-xs font-bold shrink-0">A</div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 text-sm leading-tight truncate">Anvil</div>
+          <div class="text-[10px] text-amber-600 leading-tight font-medium">Documentation</div>
+        </div>
+      </a>
+      <span class="hidden sm:inline-flex badge badge-slate">v1.0.0</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="https://github.com/your-username/anvil" target="_blank" rel="noopener"
+         class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.1.79-.25.79-.55v-2c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.9-.39 2.88-.39.98 0 1.96.13 2.88.39 2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.77 1.06.77 2.14v3.17c0 .31.21.66.8.55C20.21 21.42 23.5 17.1 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="index.html#install" class="px-3.5 py-1.5 text-sm rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium">Install</a>
+    </div>
+  </div>
+</header>
+
+<div class="pt-14 max-w-screen-2xl mx-auto flex">
+
+  <!-- SIDEBAR -->
+  <aside class="fixed lg:sticky top-14 inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 overflow-y-auto h-[calc(100vh-3.5rem)] transform transition-transform lg:translate-x-0 shrink-0"
+    :class="mobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+    <nav class="p-4 space-y-0.5">
+      <div class="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overview</div>
+      <a href="index.html" class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Home</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Core</div>
+      <a href="kernel.html"   class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Kernel</a>
+      <a href="database.html" class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Database</a>
+      <a href="model.html"    class="nav-link"><span class="nav-dot" style="background:#8b5cf6"></span>Model</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">HTTP</div>
+      <a href="http.html"      class="nav-link"><span class="nav-dot" style="background:#10b981"></span>HTTP</a>
+      <a href="auth.html"      class="nav-link"><span class="nav-dot" style="background:#f43f5e"></span>Auth</a>
+      <a href="validator.html" class="nav-link"><span class="nav-dot" style="background:#14b8a6"></span>Validator</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Features</div>
+      <a href="cache.html"   class="nav-link"><span class="nav-dot" style="background:#d946ef"></span>Cache</a>
+      <a href="queue.html"   class="nav-link"><span class="nav-dot" style="background:#84cc16"></span>Queue</a>
+      <a href="storage.html" class="nav-link"><span class="nav-dot" style="background:#f97316"></span>Storage</a>
+      <a href="view.html"    class="nav-link"><span class="nav-dot" style="background:#06b6d4"></span>View</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tooling</div>
+      <a href="log.html"     class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Log</a>
+      <a href="console.html" class="nav-link"><span class="nav-dot" style="background:#64748b"></span>Console</a>
+    </nav>
+  </aside>
+
+  <div x-show="mobileMenu" @click="mobileMenu=false" x-transition.opacity class="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-10 max-w-3xl">
+
+    <!-- INTRO -->
+    <section id="intro" class="mb-16">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="badge badge-amber">Stable</span>
+        <span class="badge badge-blue">PHP 8.2+</span>
+        <span class="badge badge-emerald">PDO</span>
+        <span class="badge badge-slate">Zero Dependencies</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-5 leading-tight">
+        A lightweight database layer<br>for modern PHP
+      </h1>
+
+      <p class="text-lg text-slate-600 leading-8 mb-8">
+        A lightweight, fast, and secure library for working with databases. Everything from
+        the query builder to migrations, with no external dependencies.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mb-10">
+        <a href="#installation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium text-sm">
+          Get Started
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#api" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-700 transition font-medium text-sm">
+          API Reference
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🛡️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Secure</div>
+          <div class="text-xs text-slate-500 leading-5">Every query uses prepared statements</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">⚡</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Lightweight</div>
+          <div class="text-xs text-slate-500 leading-5">8 files, ~40KB total</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🧩</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Modular</div>
+          <div class="text-xs text-slate-500 leading-5">One responsibility per class</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="installation" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Installation</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        The Database module has no external dependencies. Simply place the files in your project.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Requirements</h3>
+      <div class="grid sm:grid-cols-2 gap-3 mb-6">
+        <div class="method">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-sm font-bold text-slate-800">PHP</span>
+            <span class="badge badge-emerald">8.2+</span>
+          </div>
+          <div class="method-desc">With ext-pdo, ext-pdo_mysql, ext-mbstring</div>
+        </div>
+        <div class="method">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-sm font-bold text-slate-800">Database</span>
+            <span class="badge badge-blue">MySQL 5.7+</span>
+          </div>
+          <div class="method-desc">Or MariaDB 10.3+ · PostgreSQL 12+ · SQLite 3</div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Directory Structure</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">your-project/
+├── Core/
+│   └── Database/
+│       ├── Database.php
+│       ├── QueryBuilder.php
+│       ├── Schema.php
+│       ├── Blueprint.php
+│       ├── Column.php
+│       ├── ForeignKeyDefinition.php
+│       ├── Migration.php
+│       └── Migrator.php
+└── index.php</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Autoloader</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-json">{
+    "autoload": {
+        "psr-4": {
+            "Core\\": "core/"
+        }
+    }
+}</code></pre>
+      </div>
+
+      <div class="callout callout-tip mt-4">
+        <div class="callout-title">💡 Works Without Composer</div>
+        If you don't want Composer, write a simple autoloader or require files manually.
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Quick Start</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Run your first query in less than two minutes.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">1. Connect</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">&lt;?php
+require 'core/Database/Database.php';
+
+use Core\Database\Database;
+
+$db = Database::getInstance()->configure([
+    'default' => [
+        'driver'   => 'mysql',
+        'host'     => '127.0.0.1',
+        'database' => 'my_app',
+        'username' => 'root',
+        'password' => 'secret',
+        'charset'  => 'utf8mb4',
+    ],
+]);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">2. First Query</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Read
+$users = $db->table('users')->where('is_active', true)->get();
+
+foreach ($users as $user) {
+    echo $user['name'];
+}
+
+// Write
+$id = $db->table('users')->insert([
+    'name'  => 'Alice',
+    'email' => 'alice@example.com',
+]);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">3. Create a Table</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Database\Blueprint;
+
+$db->schema()->create('posts', function (Blueprint $t) {
+    $t->id();
+    $t->foreignId('user_id')->constrained()->onDelete('cascade');
+    $t->string('title');
+    $t->text('body')->nullable();
+    $t->enum('status', ['draft', 'published'])->default('draft');
+    $t->timestamps();
+});</code></pre>
+      </div>
+    </section>
+
+    <!-- QUERYING -->
+    <section id="querying" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Reading Data</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Start from <code>$db-&gt;table('name')</code> and build the query with chainable methods.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Basic Query</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// All rows
+$users = $db->table('users')->get();
+
+// With a condition
+$active = $db->table('users')->where('is_active', true)->get();
+
+// One row
+$user = $db->table('users')->where('email', 'a@b.com')->first();
+
+// Find by ID
+$user = $db->table('users')->find(5);
+
+// Single value
+$count = $db->table('users')->count();
+$name  = $db->table('users')->find(5)['name'];</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Condition Variations</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$q = $db->table('orders')
+    ->where('status', 'paid')                          // = by default
+    ->where('total', '>', 100_000)                     // custom operator
+    ->whereIn('payment', ['zarinpal', 'saman'])        // IN
+    ->whereNotIn('type', ['test', 'debug'])            // NOT IN
+    ->whereNull('deleted_at')                          // IS NULL
+    ->whereNotNull('paid_at')                          // IS NOT NULL
+    ->whereBetween('created_at', '2026-01-01', '2026-12-31')
+    ->whereRaw('(discount > 0 OR coupon_id IS NOT NULL)')
+    ->orderBy('created_at', 'DESC')
+    ->limit(50)
+    ->get();</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Joins</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$rows = $db->table('orders')
+    ->select(['orders.id', 'users.name', 'orders.total'])
+    ->join('users', 'users.id', '=', 'orders.user_id')
+    ->leftJoin('coupons', 'coupons.id', '=', 'orders.coupon_id')
+    ->where('orders.status', 'paid')
+    ->get();</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Grouping and Aggregations</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$stats = $db->table('orders')
+    ->select(['user_id', 'COUNT(*) as order_count', 'SUM(total) as sum_total'])
+    ->where('status', 'paid')
+    ->groupBy('user_id')
+    ->having('SUM(total) > ?', [1_000_000])
+    ->get();
+
+// Counting
+$count = $db->table('users')->where('is_active', true)->count();
+
+// Pluck a single column
+$emails = $db->table('users')->pluck('email');
+$map    = $db->table('users')->pluck('name', 'id');
+
+// Does it exist?
+if ($db->table('users')->where('email', $email)->exists()) {
+    // ...
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- WRITING -->
+    <section id="writing" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Writing Data</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Insert</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Single row — returns lastInsertId
+$id = $db->table('users')->insert([
+    'name'       => 'Alice',
+    'email'      => 'h@f.com',
+    'created_at' => date('Y-m-d H:i:s'),
+]);
+
+// Multiple rows in a single query
+$db->table('logs')->insertMany([
+    ['level' => 'info',  'msg' => 'A', 'at' => now()],
+    ['level' => 'error', 'msg' => 'B', 'at' => now()],
+]);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Update</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Returns affected row count
+$affected = $db->table('users')
+    ->where('id', 5)
+    ->update(['name' => 'Alice', 'updated_at' => now()]);
+
+// Atomic increment/decrement
+$db->table('posts')->where('id', 3)->increment('views');
+$db->table('stock')->where('id', 10)->decrement('qty', 2);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Delete</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$db->table('sessions')->where('expired_at', '<', now())->delete();
+
+// Delete with IN clause
+$db->table('logs')->whereIn('id', $oldIds)->delete();</code></pre>
+      </div>
+
+      <div class="callout callout-danger">
+        <div class="callout-title">⚠️ No Where = All Rows</div>
+        <code>delete()</code> and <code>update()</code> without <code>where()</code> execute against <b>all rows</b>. Always be careful.
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section id="transactions" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Transactions</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        For operations that must all succeed or all fail together.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$orderId = $db->transaction(function (Database $db) use ($cart, $userId) {
+
+    $orderId = $db->table('orders')->insert([
+        'user_id' => $userId,
+        'total'   => $cart['total'],
+        'status'  => 'pending',
+    ]);
+
+    foreach ($cart['items'] as $item) {
+        $db->table('order_items')->insert([
+            'order_id'   => $orderId,
+            'product_id' => $item['id'],
+            'qty'        => $item['qty'],
+        ]);
+
+        $affected = $db->table('products')
+            ->where('id', $item['id'])
+            ->where('stock', '>=', $item['qty'])
+            ->decrement('stock', $item['qty']);
+
+        if ($affected === 0) {
+            throw new \RuntimeException('Insufficient stock');
+        }
+    }
+
+    return $orderId;
+});</code></pre>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div class="method">
+          <div class="text-sm font-bold text-slate-800 mb-1.5">✅ Success</div>
+          <div class="method-desc"><code>commit()</code> is called automatically at the end.</div>
+        </div>
+        <div class="method">
+          <div class="text-sm font-bold text-slate-800 mb-1.5">❌ Failure</div>
+          <div class="method-desc">Any <code>throw</code> = full <code>rollBack()</code>. The exception is preserved.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGINATION -->
+    <section id="pagination" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Pagination</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Ready-to-use output for rendering in the UI.
+      </p>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$page = $db->table('posts')
+    ->where('published', 1)
+    ->orderBy('created_at', 'DESC')
+    ->paginate(15, $currentPage);
+
+// Output:
+// [
+//     'data'         => [...],   // rows for the current page
+//     'total'        => 143,     // total row count
+//     'per_page'     => 15,
+//     'current_page' => 3,
+//     'last_page'    => 10,
+// ]</code></pre>
+      </div>
+    </section>
+
+    <!-- SCHEMA -->
+    <section id="schema" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Creating Tables</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Use <code>$db-&gt;schema()</code> for DDL operations.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Database\Blueprint;
+
+$schema = $db->schema();
+
+// Create table
+$schema->create('users', function (Blueprint $t) {
+    $t->id();
+    $t->string('name', 100);
+    $t->string('email')->unique();
+    $t->string('password');
+    $t->boolean('is_active')->default(true);
+    $t->timestamps();
+    $t->softDeletes();
+});
+
+// Alter table
+$schema->table('users', function (Blueprint $t) {
+    $t->string('phone', 20)->nullable()->unique();
+    $t->dropColumn('legacy_field');
+});
+
+// Drop
+$schema->dropIfExists('temp');</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Schema Methods</h3>
+      <div class="grid gap-2">
+        <div class="method"><span class="method-sig">create(string $table, callable $cb): void</span><div class="method-desc">Create a new table.</div></div>
+        <div class="method"><span class="method-sig">table(string $table, callable $cb): void</span><div class="method-desc">Alter an existing table (ALTER).</div></div>
+        <div class="method"><span class="method-sig">drop(string $table): void</span><div class="method-desc">Drop table (errors if missing).</div></div>
+        <div class="method"><span class="method-sig">dropIfExists(string $table): void</span></div>
+        <div class="method"><span class="method-sig">rename(string $from, string $to): void</span></div>
+        <div class="method"><span class="method-sig">hasTable(string $table): bool</span></div>
+        <div class="method"><span class="method-sig">hasColumn(string $table, string $col): bool</span></div>
+        <div class="method"><span class="method-sig">getTables(): array</span></div>
+      </div>
+    </section>
+
+    <!-- COLUMNS -->
+    <section id="columns" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Column Types</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        All methods below are defined on <code>Blueprint</code> and return a chainable <code>Column</code>.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Keys and Identifiers</h3>
+      <div class="grid sm:grid-cols-2 gap-2 mb-6">
+        <div class="method"><span class="method-sig">id($name = 'id')</span><div class="method-desc">BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY</div></div>
+        <div class="method"><span class="method-sig">increments($name)</span><div class="method-desc">Like id but INT</div></div>
+        <div class="method"><span class="method-sig">foreignId($name)</span><div class="method-desc">BIGINT UNSIGNED + FK support</div></div>
+        <div class="method"><span class="method-sig">uuid($name = 'uuid')</span><div class="method-desc">CHAR(36)</div></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Text</h3>
+      <div class="grid sm:grid-cols-2 gap-2 mb-6">
+        <div class="method"><span class="method-sig">string($name, $len = 255)</span><div class="method-desc">VARCHAR</div></div>
+        <div class="method"><span class="method-sig">char($name, $len = 1)</span><div class="method-desc">CHAR</div></div>
+        <div class="method"><span class="method-sig">text($name)</span><div class="method-desc">TEXT</div></div>
+        <div class="method"><span class="method-sig">longText($name)</span><div class="method-desc">LONGTEXT</div></div>
+        <div class="method"><span class="method-sig">enum($name, array $values)</span><div class="method-desc">ENUM</div></div>
+        <div class="method"><span class="method-sig">json($name)</span><div class="method-desc">JSON</div></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Numbers</h3>
+      <div class="grid sm:grid-cols-2 gap-2 mb-6">
+        <div class="method"><span class="method-sig">integer($name)</span><div class="method-desc">INT</div></div>
+        <div class="method"><span class="method-sig">bigInteger($name)</span><div class="method-desc">BIGINT</div></div>
+        <div class="method"><span class="method-sig">unsignedInteger($name)</span></div>
+        <div class="method"><span class="method-sig">unsignedBigInteger($name)</span></div>
+        <div class="method"><span class="method-sig">tinyInteger($name)</span><div class="method-desc">TINYINT</div></div>
+        <div class="method"><span class="method-sig">boolean($name)</span><div class="method-desc">TINYINT(1)</div></div>
+        <div class="method"><span class="method-sig">decimal($name, $p = 10, $s = 2)</span><div class="method-desc">DECIMAL</div></div>
+        <div class="method"><span class="method-sig">float($name)</span></div>
+        <div class="method"><span class="method-sig">double($name)</span></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Dates and Times</h3>
+      <div class="grid sm:grid-cols-2 gap-2 mb-6">
+        <div class="method"><span class="method-sig">date($name)</span></div>
+        <div class="method"><span class="method-sig">datetime($name)</span></div>
+        <div class="method"><span class="method-sig">time($name)</span></div>
+        <div class="method"><span class="method-sig">timestamp($name)</span></div>
+        <div class="method"><span class="method-sig">timestamps()</span><div class="method-desc">created_at + updated_at</div></div>
+        <div class="method"><span class="method-sig">softDeletes()</span><div class="method-desc">deleted_at</div></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Column Decorators (on Column)</h3>
+      <div class="grid sm:grid-cols-2 gap-2">
+        <div class="method"><span class="method-sig">->nullable(bool $v = true)</span></div>
+        <div class="method"><span class="method-sig">->notNull()</span></div>
+        <div class="method"><span class="method-sig">->default($value)</span></div>
+        <div class="method"><span class="method-sig">->unique()</span></div>
+        <div class="method"><span class="method-sig">->index()</span></div>
+        <div class="method"><span class="method-sig">->comment(string $text)</span></div>
+      </div>
+    </section>
+
+    <!-- FOREIGN -->
+    <section id="foreign" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Foreign Keys</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        With <code>foreignId()-&gt;constrained()</code>, Laravel-style.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Automatic: user_id → users.id
+$t->foreignId('user_id')->constrained()->onDelete('cascade');
+
+// Explicit: category_id → post_categories.id
+$t->foreignId('category_id')
+    ->constrained('post_categories', 'id')
+    ->onDelete('restrict')
+    ->onUpdate('cascade');
+
+// Nullable FK
+$t->foreignId('parent_id')
+    ->nullable()
+    ->constrained()
+    ->onDelete('set null');
+
+// Column only, no FK
+$t->foreignId('external_ref');</code></pre>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📘 Naming Rule</div>
+        If you don't specify a table name, it is inferred from the column name: <code>user_id</code> ← <code>users</code>.
+      </div>
+    </section>
+
+    <!-- MIGRATIONS -->
+    <section id="migrations" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Migrations</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Version your database schema changes.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">1. Create the File</h3>
+      <p class="text-sm text-slate-600 mb-3">
+        In the <code>database/migrations/</code> folder, named <code>YYYY_MM_DD_HHMMSS_name.php</code>:
+      </p>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">&lt;?php
+declare(strict_types=1);
+
+use Core\Database\{Migration, Schema, Blueprint};
+
+return new class extends Migration {
+    public function up(Schema $s): void
+    {
+        $s->create('users', function (Blueprint $t) {
+            $t->id();
+            $t->string('name');
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->boolean('is_active')->default(true);
+            $t->timestamps();
+        });
+    }
+
+    public function down(Schema $s): void
+    {
+        $s->dropIfExists('users');
+    }
+};</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">2. Run with Migrator</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Database\{Database, Migrator};
+
+$migrator = new Migrator(
+    Database::getInstance(),
+    __DIR__ . '/database/migrations'
+);
+
+// Run all
+$executed = $migrator->run();
+
+// Roll back the last one
+$migrator->rollback(1);
+
+// Roll back the last five
+$migrator->rollback(5);
+
+// Roll back all
+$migrator->reset();</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">3. CLI Runner (Optional)</h3>
+      <div class="code-block mb-4">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">php bin/migrate run
+php bin/migrate rollback 3
+php bin/migrate reset</code></pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ Never Edit an Applied Migration</div>
+        Instead, create a new migration that applies the change.
+      </div>
+    </section>
+
+    <!-- MULTI-CONNECTION -->
+    <section id="multi" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Multi-Connection</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        For connecting to multiple databases (e.g., main + reporting).
+      </p>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$db = Database::getInstance()->configure([
+    'main' => [
+        'driver'   => 'mysql',
+        'host'     => '127.0.0.1',
+        'database' => 'app',
+        'username' => 'root',
+        'password' => 'secret',
+    ],
+    'reporting' => [
+        'driver'   => 'mysql',
+        'host'     => '10.0.0.5',
+        'database' => 'reports',
+        'username' => 'readonly',
+        'password' => 'xxx',
+    ],
+], 'main');
+
+// From the default connection
+$users = $db->table('users')->get();
+
+// From the second connection — second argument is the connection name
+$stats = $db->table('daily_stats', 'reporting')->get();
+
+// Schema on a specific connection
+$db->schema('reporting')->create('temp', fn($t) => $t->id());
+
+// Temporarily change the default
+$db->setDefault('reporting');
+$db->table('events')->get();  // ← now uses reporting</code></pre>
+      </div>
+    </section>
+
+    <!-- RAW -->
+    <section id="raw" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Raw Queries</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        For complex queries that the query builder can't handle.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Raw SELECT with bindings — safe
+$rows = $db->raw(
+    'SELECT u.name, COUNT(o.id) as orders 
+     FROM users u 
+     LEFT JOIN orders o ON o.user_id = u.id 
+     WHERE u.created_at > ? 
+     GROUP BY u.id',
+    ['2026-01-01']
+);
+
+// Raw INSERT/UPDATE/DELETE
+$db->statement('UPDATE counters SET value = value + 1 WHERE name = ?', ['visits']);
+
+// Or directly with PDO
+$pdo = $db->connection();
+$stmt = $pdo->prepare('SELECT NOW()');
+$stmt->execute();</code></pre>
+      </div>
+
+      <div class="callout callout-danger mt-4">
+        <div class="callout-title">⚠️ Always Use Bindings</div>
+        Never place user input directly in SQL. Always use <code>?</code> placeholders and a bindings array.
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">API Reference</h2>
+
+      <!-- Database -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Database</h3>
+          <span class="file-path">Core/Database/Database.php</span>
+        </div>
+        <p class="text-sm text-slate-600 mb-4 leading-7">Connection manager (Singleton). The main entry point.</p>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">Database::getInstance(): static</span></div>
+          <div class="method"><span class="method-sig">configure(array $configs, string $default = 'default'): static</span></div>
+          <div class="method"><span class="method-sig">addConnection(string $name, array $config): void</span></div>
+          <div class="method"><span class="method-sig">setDefault(string $name): void</span></div>
+          <div class="method"><span class="method-sig">connection(?string $name = null): PDO</span></div>
+          <div class="method"><span class="method-sig">purge(?string $name = null): void</span></div>
+          <div class="method"><span class="method-sig">table(string $table, ?string $conn = null): QueryBuilder</span></div>
+          <div class="method"><span class="method-sig">schema(?string $conn = null): Schema</span></div>
+          <div class="method"><span class="method-sig">transaction(callable $cb, ?string $conn = null): mixed</span></div>
+          <div class="method"><span class="method-sig">raw(string $sql, array $bindings = []): array</span></div>
+          <div class="method"><span class="method-sig">statement(string $sql, array $bindings = []): bool</span></div>
+        </div>
+      </div>
+
+      <!-- QueryBuilder -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">QueryBuilder</h3>
+          <span class="file-path">Core/Database/QueryBuilder.php</span>
+        </div>
+        <p class="text-sm text-slate-600 mb-4 leading-7">Chainable query builder. All methods return <code>static</code> unless noted.</p>
+
+        <div class="text-sm font-semibold text-slate-700 mb-2 mt-4">Select and Filter</div>
+        <div class="grid gap-2 mb-4">
+          <div class="method"><span class="method-sig">select(string|array $cols = ['*'])</span></div>
+          <div class="method"><span class="method-sig">where($col, $op = null, $val = null)</span></div>
+          <div class="method"><span class="method-sig">orWhere($col, $op = null, $val = null)</span></div>
+          <div class="method"><span class="method-sig">whereIn($col, array $values)</span></div>
+          <div class="method"><span class="method-sig">whereNotIn($col, array $values)</span></div>
+          <div class="method"><span class="method-sig">whereNull($col) / whereNotNull($col)</span></div>
+          <div class="method"><span class="method-sig">whereBetween($col, $min, $max)</span></div>
+          <div class="method"><span class="method-sig">whereRaw($sql, array $bindings = [])</span></div>
+        </div>
+
+        <div class="text-sm font-semibold text-slate-700 mb-2">Join</div>
+        <div class="grid gap-2 mb-4">
+          <div class="method"><span class="method-sig">join($table, $first, $op, $second, $type = 'INNER')</span></div>
+          <div class="method"><span class="method-sig">leftJoin($t, $a, $op, $b) / rightJoin($t, $a, $op, $b)</span></div>
+        </div>
+
+        <div class="text-sm font-semibold text-slate-700 mb-2">Order / Group / Limit</div>
+        <div class="grid gap-2 mb-4">
+          <div class="method"><span class="method-sig">orderBy($col, $dir = 'ASC')</span></div>
+          <div class="method"><span class="method-sig">groupBy(...$cols)</span></div>
+          <div class="method"><span class="method-sig">having($sql, $bindings = [])</span></div>
+          <div class="method"><span class="method-sig">limit($n) / offset($n) / take($n) / skip($n)</span></div>
+        </div>
+
+        <div class="text-sm font-semibold text-slate-700 mb-2">Execution</div>
+        <div class="grid gap-2 mb-4">
+          <div class="method"><span class="method-sig">get(): array</span><span class="method-returns">array</span></div>
+          <div class="method"><span class="method-sig">first(): ?array</span><span class="method-returns">?array</span></div>
+          <div class="method"><span class="method-sig">find($id, $col = 'id'): ?array</span></div>
+          <div class="method"><span class="method-sig">value($column): mixed</span></div>
+          <div class="method"><span class="method-sig">pluck($column, $key = null): array</span></div>
+          <div class="method"><span class="method-sig">count($col = '*'): int</span></div>
+          <div class="method"><span class="method-sig">exists(): bool</span></div>
+          <div class="method"><span class="method-sig">paginate($perPage = 15, $page = 1): array</span></div>
+        </div>
+
+        <div class="text-sm font-semibold text-slate-700 mb-2">Write</div>
+        <div class="grid gap-2 mb-4">
+          <div class="method"><span class="method-sig">insert(array $data): int</span><span class="method-returns">lastInsertId</span></div>
+          <div class="method"><span class="method-sig">insertMany(array $rows): int</span><span class="method-returns">rowCount</span></div>
+          <div class="method"><span class="method-sig">update(array $data): int</span><span class="method-returns">affected</span></div>
+          <div class="method"><span class="method-sig">delete(): int</span><span class="method-returns">affected</span></div>
+          <div class="method"><span class="method-sig">increment($col, $amount = 1) / decrement($col, $amount = 1)</span></div>
+        </div>
+
+        <div class="text-sm font-semibold text-slate-700 mb-2">Utilities</div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">toSql(): string</span><div class="method-desc">Inspect the SQL without executing.</div></div>
+          <div class="method"><span class="method-sig">getBindings(): array</span></div>
+        </div>
+      </div>
+
+      <!-- Schema -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Schema & Blueprint</h3>
+          <span class="file-path">Core/Database/</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">Schema::create / table / drop / dropIfExists</span></div>
+          <div class="method"><span class="method-sig">Schema::rename / hasTable / hasColumn / getTables</span></div>
+          <div class="method"><span class="method-sig">Blueprint: id, foreignId, string, char, text, longText</span></div>
+          <div class="method"><span class="method-sig">Blueprint: integer, bigInteger, unsigned*, boolean, decimal, float, double</span></div>
+          <div class="method"><span class="method-sig">Blueprint: date, datetime, time, timestamp, timestamps, softDeletes</span></div>
+          <div class="method"><span class="method-sig">Blueprint: json, uuid, enum, index, unique, primary, dropColumn</span></div>
+          <div class="method"><span class="method-sig">Column: nullable, notNull, default, unique, index, comment</span></div>
+        </div>
+      </div>
+
+      <!-- Migration -->
+      <div>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Migration + Migrator</h3>
+          <span class="file-path">Core/Database/Migration.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">abstract up(Schema $s): void</span><div class="method-desc">Apply the changes.</div></div>
+          <div class="method"><span class="method-sig">abstract down(Schema $s): void</span><div class="method-desc">Reverse the changes.</div></div>
+          <div class="method"><span class="method-sig">new Migrator(Database $db, string $path, string $table = 'migrations')</span></div>
+          <div class="method"><span class="method-sig">run(): array / rollback(int $steps = 1): array / reset(): array</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="recipes" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Recipes</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🔍 Dynamic Search with Filters</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$q = $db->table('users');
+
+if ($search = $request->input('q')) {
+    $q->whereRaw('(name LIKE ? OR email LIKE ?)', ["%$search%", "%$search%"]);
+}
+if ($status = $request->input('status')) {
+    $q->where('status', $status);
+}
+if ($from = $request->input('from')) {
+    $q->where('created_at', '>=', $from);
+}
+
+$page = $q->orderBy('created_at', 'DESC')->paginate(20);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🔐 User Registration with Duplicate Check</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">if ($db->table('users')->where('email', $email)->exists()) {
+    throw new \RuntimeException('Email already registered');
+}
+
+$id = $db->table('users')->insert([
+    'name'       => $name,
+    'email'      => $email,
+    'password'   => password_hash($password, PASSWORD_BCRYPT),
+    'created_at' => date('Y-m-d H:i:s'),
+]);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">📊 Report with Aggregation</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$report = $db->table('orders')
+    ->select([
+        'DATE(created_at) as day',
+        'COUNT(*) as total_orders',
+        'SUM(total) as revenue',
+        'AVG(total) as avg_order',
+    ])
+    ->where('status', 'paid')
+    ->where('created_at', '>=', date('Y-m-d', strtotime('-30 days')))
+    ->groupBy('DATE(created_at)')
+    ->orderBy('day', 'ASC')
+    ->get();</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🔄 Upsert (Update or Insert)</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$existing = $db->table('settings')->where('key', $key)->first();
+
+if ($existing) {
+    $db->table('settings')->where('key', $key)->update(['value' => $value]);
+} else {
+    $db->table('settings')->insert(['key' => $key, 'value' => $value]);
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🧹 Cleaning Up Old Data</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$db->table('sessions')
+    ->where('last_activity', '<', date('Y-m-d H:i:s', time() - 86400 * 7))
+    ->delete();
+
+$db->table('logs')
+    ->where('level', 'debug')
+    ->where('created_at', '<', date('Y-m-d', strtotime('-30 days')))
+    ->delete();</code></pre>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">FAQ</h2>
+
+      <div class="space-y-4">
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Can I use databases other than MySQL?</div>
+          <div class="method-desc">
+            Yes. PostgreSQL and SQLite are supported. Just change the <code>driver</code> in the config.
+            For SQLite, set <code>database</code> to a file path.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I stay safe from SQL injection?</div>
+          <div class="method-desc">
+            Always use the query builder or <code>raw()</code> with bindings. Never place user input directly in SQL.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I manage a transaction manually?</div>
+          <div class="method-desc">
+            Use <code>$db-&gt;transaction(fn)</code>. For full manual control, work with <code>$db-&gt;connection()</code>:
+            <code>beginTransaction()</code>, <code>commit()</code>, <code>rollBack()</code>.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Are nested transactions supported?</div>
+          <div class="method-desc">
+            No. If a function inside <code>transaction()</code> opens its own transaction, you'll get an error.
+            This limitation is intentional.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why is the query builder simpler than Eloquent?</div>
+          <div class="method-desc">
+            Because it has no ORM, no model, and no relations. It just returns arrays. Lighter, faster, no magic.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I log queries?</div>
+          <div class="method-desc">
+            Use <code>toSql()</code> and <code>getBindings()</code> before calling <code>get()</code>,
+            or hook into PDO via <code>ATTR_STATEMENT_CLASS</code>.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What happens if a table is removed in migrations?</div>
+          <div class="method-desc">
+            During <code>rollback</code>, the <code>down()</code> method is called. With <code>dropIfExists</code> it's safe.
+            With <code>drop</code> and a missing table, it will throw.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-8 pb-16 border-t border-slate-200">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="text-sm text-slate-500">
+          <div class="font-semibold text-slate-700 mb-0.5">Database · Anvil v1.0.0</div>
+          <div>© 2026 · MIT License</div>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="kernel.html" class="text-slate-500 hover:text-amber-600 transition">← Kernel</a>
+          <a href="model.html" class="text-slate-500 hover:text-amber-600 transition">Next: Model →</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script src="assets/sidebar.js"></script>
+</body>
+</html>

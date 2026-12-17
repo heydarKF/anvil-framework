@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kernel — Anvil Documentation</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Vazirmatn', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+    colors: { brand: { 50:'#fffbeb',100:'#fef3c7',500:'#f59e0b',600:'#d97706',700:'#b45309',900:'#78350f' } }
+  } }
+}
+</script>
+
+<style>
+  body { font-family: 'Vazirmatn', sans-serif; -webkit-font-smoothing: antialiased; }
+  pre code.hljs { direction: ltr; text-align: left; border-radius: .75rem; font-size: .82rem; line-height: 1.7; padding: 1.15rem 1.25rem; font-family: 'JetBrains Mono', ui-monospace, monospace; background: #0f172a !important; }
+  code:not(pre code) { direction: ltr; display: inline-block; padding: .08rem .45rem; border-radius: .35rem; background: #fffbeb; color: #b45309; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .82em; font-weight: 500; border: 1px solid #fef3c7; }
+  .code-block { position: relative; }
+  .copy-btn { position: absolute; top: .55rem; right: .55rem; background: rgba(255,255,255,.06); color: #94a3b8; border: 1px solid rgba(255,255,255,.08); padding: .22rem .55rem; border-radius: .4rem; font-size: .68rem; cursor: pointer; transition: all .15s; font-family: 'Vazirmatn', sans-serif; }
+  .copy-btn:hover { background: rgba(255,255,255,.12); color: #e2e8f0; }
+  .copy-btn.copied { background: #10b981; color: #fff; border-color: #10b981; }
+  .nav-link { transition: all .12s; position: relative; padding: .4rem .75rem; border-radius: .5rem; display: block; font-size: .875rem; color: #475569; }
+  .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+  .nav-link.active { background: #fffbeb; color: #b45309; font-weight: 600; }
+  .nav-link.active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: #f59e0b; border-radius: 3px; }
+  .nav-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 5rem; }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: .375rem; font-size: .72rem; font-weight: 600; letter-spacing: .01em; }
+  .badge-amber   { background: #fef3c7; color: #78350f; }
+  .badge-blue    { background: #dbeafe; color: #1e40af; }
+  .badge-emerald { background: #d1fae5; color: #065f46; }
+  .badge-slate   { background: #f1f5f9; color: #334155; }
+  .method { padding: 1rem; border-radius: .65rem; border: 1px solid #e2e8f0; background: #fff; transition: all .15s; }
+  .method:hover { border-color: #fde68a; }
+  .method-sig { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: #b45309; font-weight: 600; direction: ltr; display: block; margin-bottom: .35rem; }
+  .method-desc { font-size: .85rem; color: #64748b; line-height: 1.6; }
+  .callout { padding: 1rem 1.15rem; border-radius: .65rem; border-left: 3px solid; font-size: .875rem; line-height: 1.7; }
+  .callout-info   { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+  .callout-tip    { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+  .callout-warn   { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .callout-danger { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .callout-title { font-weight: 700; margin-bottom: .3rem; }
+  .file-path { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: #64748b; padding: .2rem .5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .35rem; display: inline-block; direction: ltr; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+</style>
+</head>
+
+<body class="bg-white text-slate-800" x-data="{ mobileMenu: false }">
+
+<!-- HEADER -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-lg border-b border-slate-200">
+  <div class="max-w-screen-2xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button @click="mobileMenu = !mobileMenu" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-xs font-bold shrink-0">A</div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 text-sm leading-tight truncate">Anvil</div>
+          <div class="text-[10px] text-amber-600 leading-tight font-medium">Documentation</div>
+        </div>
+      </a>
+      <span class="hidden sm:inline-flex badge badge-slate">v1.0.0</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="https://github.com/your-username/anvil" target="_blank" rel="noopener"
+         class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.1.79-.25.79-.55v-2c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.9-.39 2.88-.39.98 0 1.96.13 2.88.39 2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.77 1.06.77 2.14v3.17c0 .31.21.66.8.55C20.21 21.42 23.5 17.1 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="index.html#install" class="px-3.5 py-1.5 text-sm rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium">Install</a>
+    </div>
+  </div>
+</header>
+
+<div class="pt-14 max-w-screen-2xl mx-auto flex">
+
+  <!-- SIDEBAR -->
+  <aside class="fixed lg:sticky top-14 inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 overflow-y-auto h-[calc(100vh-3.5rem)] transform transition-transform lg:translate-x-0 shrink-0"
+    :class="mobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+    <nav class="p-4 space-y-0.5">
+      <div class="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overview</div>
+      <a href="index.html" class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Home</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Core</div>
+      <a href="kernel.html"   class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Kernel</a>
+      <a href="database.html" class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Database</a>
+      <a href="model.html"    class="nav-link"><span class="nav-dot" style="background:#8b5cf6"></span>Model</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">HTTP</div>
+      <a href="http.html"      class="nav-link"><span class="nav-dot" style="background:#10b981"></span>HTTP</a>
+      <a href="auth.html"      class="nav-link"><span class="nav-dot" style="background:#f43f5e"></span>Auth</a>
+      <a href="validator.html" class="nav-link"><span class="nav-dot" style="background:#14b8a6"></span>Validator</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Features</div>
+      <a href="cache.html"   class="nav-link"><span class="nav-dot" style="background:#d946ef"></span>Cache</a>
+      <a href="queue.html"   class="nav-link"><span class="nav-dot" style="background:#84cc16"></span>Queue</a>
+      <a href="storage.html" class="nav-link"><span class="nav-dot" style="background:#f97316"></span>Storage</a>
+      <a href="view.html"    class="nav-link"><span class="nav-dot" style="background:#06b6d4"></span>View</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tooling</div>
+      <a href="log.html"     class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Log</a>
+      <a href="console.html" class="nav-link"><span class="nav-dot" style="background:#64748b"></span>Console</a>
+    </nav>
+  </aside>
+
+  <div x-show="mobileMenu" @click="mobileMenu=false" x-transition.opacity class="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-10 max-w-3xl">
+
+    <!-- INTRO -->
+    <section id="intro" class="mb-16">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="badge badge-amber">Stable</span>
+        <span class="badge badge-blue">PHP 8.2+</span>
+        <span class="badge badge-amber">Zero Dependencies</span>
+        <span class="badge badge-slate">PSR-4 Ready</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-5 leading-tight">
+        The application core<br>with DI and Config
+      </h1>
+
+      <p class="text-lg text-slate-600 leading-8 mb-8">
+        Kernel is the beating heart of the application: a lightweight container with full autowiring,
+        a config loader with dot notation, and an Application that wires everything together.
+        No dependency on Composer runtime or any external library.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mb-10">
+        <a href="#installation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium text-sm">
+          Get Started
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#api" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-700 transition font-medium text-sm">
+          API Reference
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">📦</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Container</div>
+          <div class="text-xs text-slate-500 leading-5">DI + automatic autowiring</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">⚙️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Config</div>
+          <div class="text-xs text-slate-500 leading-5">dot notation + file loading</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🚀</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Application</div>
+          <div class="text-xs text-slate-500 leading-5">Bootstrap + service registration</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="installation" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Installation</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Kernel is just 3 files. Place them in the <code>Core/</code> folder.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Directory Structure</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">your-project/
+├── Core/
+│   ├── Container.php
+│   ├── Config.php
+│   └── Application.php
+├── Config/
+│   ├── app.php
+│   ├── database.php
+│   ├── auth.php
+│   ├── session.php
+│   └── routes.php
+└── public/
+    └── index.php</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Autoloader</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">spl_autoload_register(function (string $class) use ($base) {
+    $map = [
+        'Core\\' => $base . '/Core/',
+        'App\\'  => $base . '/App/',
+    ];
+    foreach ($map as $prefix => $path) {
+        if (str_starts_with($class, $prefix)) {
+            $file = $path . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (file_exists($file)) require $file;
+            return;
+        }
+    }
+});</code></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Zero Dependencies</div>
+        Only requires PHP 8.2+ and <code>ext-reflection</code> (which is enabled by default).
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Quick Start</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Bootstrap the application in 3 steps.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">1. Config File</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">&lt;?php
+// Config/app.php
+return [
+    'name'  => 'MyApp',
+    'debug' => true,
+    'url'   => 'http://localhost',
+];
+
+// Config/database.php
+return [
+    'default' => 'main',
+    'connections' => [
+        'main' => [
+            'driver'   => 'mysql',
+            'host'     => '127.0.0.1',
+            'database' => 'my_app',
+            'username' => 'root',
+            'password' => '',
+        ],
+    ],
+];</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">2. Bootstrap</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">&lt;?php
+// public/index.php
+declare(strict_types=1);
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Core\Application;
+
+$app = Application::boot(dirname(__DIR__));
+
+// Everything is ready now
+$app->router()->dispatch($request)->send();</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">3. Use in a Controller</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class UserController
+{
+    public function __construct(
+        private \Core\Auth\Auth $auth,
+        private \Core\Config $config,
+    ) {}
+
+    public function index(): Response
+    {
+        if (!$this->auth->check()) {
+            return Response::json(['ok' => false], 401);
+        }
+
+        return Response::json([
+            'app'  => $this->config->get('app.name'),
+            'user' => $this->auth->user()?->name,
+        ]);
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- LIFECYCLE -->
+    <section id="lifecycle" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Boot Lifecycle</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        When <code>Application::boot($basePath)</code> is called, the following happens in order:
+      </p>
+
+      <div class="space-y-4">
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">1</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Container is created</div>
+            <div class="text-sm text-slate-600">An empty DI Container.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">2</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Config is loaded</div>
+            <div class="text-sm text-slate-600">All files in <code>Config/*.php</code> are loaded.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">3</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Self-bindings are set up</div>
+            <div class="text-sm text-slate-600">The Container, Config, and Application instantiate themselves.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">4</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Router is created</div>
+            <div class="text-sm text-slate-600">The Router is built with the Container and registered.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">5</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Services are registered</div>
+            <div class="text-sm text-slate-600">
+              Database, Session, Auth, Csrf, RateLimiter, RememberMe, Rbac, Cache, Queue, Storage, Validator, View, Log — all as singletons.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-info mt-6">
+        <div class="callout-title">📘 Application Is a Singleton</div>
+        <code>Application::boot()</code> runs only once. Subsequent calls return the same instance.
+      </div>
+    </section>
+
+    <!-- CONTAINER INTRO -->
+    <section id="ct-intro" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Container</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Container</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Container.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        The DI Container is a registry for classes and dependencies. Its job is to build instances
+        and resolve constructor dependencies automatically.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Why a Container?</h3>
+      <ul class="text-sm text-slate-600 space-y-1.5 ml-5 list-disc mb-6">
+        <li>Avoids scattering <code>new ClassName()</code> across the codebase</li>
+        <li>Testability: you can inject mocks</li>
+        <li>Lifecycle control: singleton or a new instance each time</li>
+        <li>Autowiring: no need to write a factory for every class</li>
+      </ul>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📘 Lightweight Reflection Only</div>
+        The container only uses <code>ReflectionClass</code> and <code>ReflectionNamedType</code> — light and fast.
+      </div>
+    </section>
+
+    <!-- CONTAINER BIND -->
+    <section id="ct-bind" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Binding Types</h2>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method">
+          <span class="method-sig">bind(string $abstract, Closure|string|null $concrete = null, bool $singleton = false): void</span>
+          <div class="method-desc">Standard binding. A new instance is built each time <code>make()</code> is called.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">singleton(string $abstract, Closure|string|null $concrete = null): void</span>
+          <div class="method-desc">Like bind but built once only. For stateless services (Database, Cache).</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">instance(string $abstract, mixed $instance): void</span>
+          <div class="method-desc">Registers a pre-built instance. For already-constructed objects.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">alias(string $alias, string $abstract): void</span>
+          <div class="method-desc">An alternate name. For example <code>alias('db', Database::class)</code>.</div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Usage Example</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$container = new Container();
+
+// Bind to a class (it resolves itself)
+$container->bind(Mailer::class, SmtpMailer::class);
+$mailer = $container->make(Mailer::class);   // → SmtpMailer
+
+// Bind with a Closure
+$container->bind('api_key', fn() => env('API_KEY'));
+
+// Singleton
+$container->singleton(Database::class, fn() => new Database($config));
+
+// Pre-built instance
+$config = new Config($path);
+$container->instance(Config::class, $config);
+
+// Alias
+$container->alias('db', Database::class);
+$container->make('db');   // → Database</code></pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ bind vs singleton</div>
+        If the service is <b>stateful</b> (Session, Request), use <code>bind</code>.
+        If it's <b>stateless</b> (Database, Cache, Logger), use <code>singleton</code>.
+      </div>
+    </section>
+
+    <!-- CONTAINER AUTOWIRE -->
+    <section id="ct-autowire" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Autowiring</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        If you haven't bound a class, the container tries to resolve its dependencies itself using reflection.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class Logger
+{
+    public function __construct(private Config $config) {}
+}
+
+class UserService
+{
+    public function __construct(
+        private Logger $logger,
+        private Database $db,
+    ) {}
+}
+
+// You only need to register Database and Config
+$container->instance(Config::class, $config);
+$container->singleton(Database::class, fn() => new Database($config));
+
+// Now Logger and UserService are resolved automatically
+$service = $container->make(UserService::class);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Autowire Rules</h3>
+      <ul class="text-sm text-slate-600 space-y-1.5 ml-5 list-disc mb-6">
+        <li>Only constructor injection is supported</li>
+        <li>If a parameter has a type hint, it's resolved from the container</li>
+        <li>If a parameter has a primitive type and a default, the default is used</li>
+        <li>Otherwise, a RuntimeException is thrown</li>
+      </ul>
+
+      <div class="callout callout-danger">
+        <div class="callout-title">⚠️ Unbound Interfaces</div>
+        If a constructor takes an interface that you haven't bound, the container doesn't know which implementation to use. Bind it explicitly:
+        <div class="code-block mt-2">
+          <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$container->bind(LoggerInterface::class, FileLogger::class);</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTAINER RESOLVE -->
+    <section id="ct-resolve" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Resolving</h2>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method">
+          <span class="method-sig">make(string $abstract): mixed</span>
+          <div class="method-desc">Get an instance. Singleton is checked first, then binds, then autowiring.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">has(string $abstract): bool</span>
+          <div class="method-desc">Is it resolvable? (bound, instantiated, or class exists).</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">if ($container->has(UserService::class)) {
+    $service = $container->make(UserService::class);
+}
+
+if ($container->has('config')) {
+    $config = $container->make('config');
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- CONFIG INTRO -->
+    <section id="cfg-intro" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Config</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Config</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Config.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        A config loader with dot notation support. All files in <code>Config/*.php</code> are loaded automatically.
+      </p>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Without dot notation
+$config['database']['connections']['main']['host'];
+
+// With dot notation
+$config->get('database.connections.main.host');</code></pre>
+      </div>
+    </section>
+
+    <!-- CONFIG GET -->
+    <section id="cfg-get" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Reading Values</h2>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method">
+          <span class="method-sig">get(string $key, mixed $default = null): mixed</span>
+          <div class="method-desc">Read using dot notation.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">has(string $key): bool</span>
+          <div class="method-desc">Check whether a key exists.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">all(): array</span>
+          <div class="method-desc">All configuration.</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$config = $app->config();
+
+// Full value
+$name = $config->get('app.name');
+
+// With default
+$debug = $config->get('app.debug', false);
+
+// Nested value
+$host = $config->get('database.connections.main.host');
+
+// Whole array
+$connections = $config->get('database.connections');
+
+// Presence check
+if ($config->has('app.timezone')) { /* ... */ }</code></pre>
+      </div>
+    </section>
+
+    <!-- CONFIG SET -->
+    <section id="cfg-set" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Writing Values</h2>
+
+      <div class="method mb-6">
+        <span class="method-sig">set(string $key, mixed $value): void</span>
+        <div class="method-desc">
+          Set a value using dot notation. If a nested path doesn't exist, it's created automatically.
+        </div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Simple value
+$config->set('app.locale', 'en');
+
+// Nested value (created automatically)
+$config->set('features.dark_mode', false);
+$config->set('features.api.enabled', true);</code></pre>
+      </div>
+    </section>
+
+    <!-- CONFIG FILES -->
+    <section id="cfg-files" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">File Structure</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Each PHP file in the <code>Config/</code> folder returns an array. The filename becomes the top-level key.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">&lt;?php
+// Config/app.php
+return [
+    'name'     => 'MyApp',
+    'env'      => 'local',
+    'debug'    => true,
+    'url'      => 'http://localhost',
+    'timezone' => 'UTC',
+    'locale'   => 'en',
+];</code></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Environment Variables</div>
+        For sensitive values, use environment variables:
+        <div class="code-block mt-2">
+          <button class="copy-btn">Copy</button>
+<pre><code class="language-php">return [
+    'connections' => [
+        'main' => [
+            'host'     => $_ENV['DB_HOST'] ?? '127.0.0.1',
+            'password' => $_ENV['DB_PASSWORD'] ?? '',
+        ],
+    ],
+];</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPLICATION BOOT -->
+    <section id="app-boot" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Application</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Boot</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Application.php</p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method">
+          <span class="method-sig">static boot(string $basePath): static</span>
+          <div class="method-desc">Boots the application. Runs once, then returns the singleton.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">static getInstance(): static</span>
+          <div class="method-desc">Access the previous instance. Throws if not booted yet.</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Application;
+
+// In public/index.php
+$app = Application::boot(__DIR__ . '/..');
+
+// Anywhere else
+$app = Application::getInstance();</code></pre>
+      </div>
+    </section>
+
+    <!-- APPLICATION SERVICES -->
+    <section id="app-services" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Registering Services</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        <code>Application</code> has a <code>registerServices()</code> method that registers all default services.
+        To add a new one, use <code>container()</code>.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Default Services</h3>
+      <div class="grid sm:grid-cols-2 gap-2 mb-6">
+        <div class="method"><span class="method-sig">Database\Database</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Session</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Auth\Auth</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Auth\Csrf</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Auth\RateLimiter</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Auth\RememberMe</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Auth\Rbac</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Cache\CacheManager</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Queue\QueueManager</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Storage\StorageManager</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">View\View</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Logging\LogManager</span><div class="method-desc">Singleton</div></div>
+        <div class="method"><span class="method-sig">Router</span><div class="method-desc">Singleton</div></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Registering a Custom Service</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$app = Application::boot(__DIR__ . '/..');
+
+// Custom service
+$app->container()->singleton(Mailer::class, function ($c) {
+    return new SmtpMailer(
+        host: $c->make(Config::class)->get('mail.host'),
+        port: $c->make(Config::class)->get('mail.port'),
+    );
+});
+
+// Now injectable in any controller
+class ContactController
+{
+    public function __construct(private Mailer $mailer) {}
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- APPLICATION ACCESS -->
+    <section id="app-access" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Access</h2>
+
+      <div class="grid gap-3">
+        <div class="method"><span class="method-sig">container(): Container</span><div class="method-desc">Access the DI Container.</div></div>
+        <div class="method"><span class="method-sig">config(): Config</span><div class="method-desc">Access the config loader.</div></div>
+        <div class="method"><span class="method-sig">router(): Router</span><div class="method-desc">Access the Router.</div></div>
+        <div class="method"><span class="method-sig">view(): View</span><div class="method-desc">Access the View engine.</div></div>
+        <div class="method"><span class="method-sig">cache(): CacheManager</span><div class="method-desc">Access the Cache manager.</div></div>
+        <div class="method"><span class="method-sig">queue(): QueueManager</span><div class="method-desc">Access the Queue manager.</div></div>
+        <div class="method"><span class="method-sig">storage(): StorageManager</span><div class="method-desc">Access the Storage manager.</div></div>
+        <div class="method"><span class="method-sig">log(): LogManager</span><div class="method-desc">Access the Logger.</div></div>
+        <div class="method"><span class="method-sig">basePath(): string</span><div class="method-desc">The project root path.</div></div>
+        <div class="method"><span class="method-sig">make(string $abstract): mixed</span><div class="method-desc">Shortcut for <code>container()->make()</code>.</div></div>
+      </div>
+
+      <div class="code-block mt-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$app = Application::getInstance();
+
+$config = $app->config();
+$router = $app->router();
+$db     = $app->make(Database::class);
+$user   = $app->make(Auth::class)->user();</code></pre>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">API Reference</h2>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Container</h3>
+          <span class="file-path">Core/Container.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">bind(string $abstract, Closure|string|null $concrete = null, bool $singleton = false): void</span></div>
+          <div class="method"><span class="method-sig">singleton(string $abstract, Closure|string|null $concrete = null): void</span></div>
+          <div class="method"><span class="method-sig">instance(string $abstract, mixed $instance): void</span></div>
+          <div class="method"><span class="method-sig">alias(string $alias, string $abstract): void</span></div>
+          <div class="method"><span class="method-sig">has(string $abstract): bool</span></div>
+          <div class="method"><span class="method-sig">make(string $abstract): mixed</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Config</h3>
+          <span class="file-path">Core/Config.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">__construct(string $configPath)</span></div>
+          <div class="method"><span class="method-sig">get(string $key, mixed $default = null): mixed</span></div>
+          <div class="method"><span class="method-sig">set(string $key, mixed $value): void</span></div>
+          <div class="method"><span class="method-sig">has(string $key): bool</span></div>
+          <div class="method"><span class="method-sig">all(): array</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Application</h3>
+          <span class="file-path">Core/Application.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">static boot(string $basePath): static</span></div>
+          <div class="method"><span class="method-sig">static getInstance(): static</span></div>
+          <div class="method"><span class="method-sig">container(): Container</span></div>
+          <div class="method"><span class="method-sig">config(): Config</span></div>
+          <div class="method"><span class="method-sig">router(): Router</span></div>
+          <div class="method"><span class="method-sig">view() / cache() / queue() / storage() / log()</span></div>
+          <div class="method"><span class="method-sig">basePath(): string</span></div>
+          <div class="method"><span class="method-sig">make(string $abstract): mixed</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="recipes" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Recipes</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">📦 Custom Mailer Service</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// In bootstrap after boot
+$app->container()->singleton(MailerInterface::class, function ($c) {
+    return new SmtpMailer(
+        host: $c->make(Config::class)->get('mail.host'),
+        port: (int) $c->make(Config::class)->get('mail.port', 587),
+        username: $c->make(Config::class)->get('mail.username'),
+        password: $c->make(Config::class)->get('mail.password'),
+    );
+});
+
+// Now in any class:
+class NotificationService
+{
+    public function __construct(private MailerInterface $mailer) {}
+
+    public function send(string $to, string $msg): void
+    {
+        $this->mailer->send($to, $msg);
+    }
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🔀 Interface Binding</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">interface StorageInterface
+{
+    public function put(string $path, string $content): bool;
+}
+
+class LocalStorage implements StorageInterface { /* ... */ }
+class S3Storage implements StorageInterface { /* ... */ }
+
+// Choose based on environment
+$storageClass = $app->config()->get('app.env') === 'production'
+    ? S3Storage::class
+    : LocalStorage::class;
+
+$app->container()->bind(StorageInterface::class, $storageClass);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🧪 Mocking in Tests</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// In a test
+$container = new Container();
+
+// Replace with a Mock
+$container->instance(Mailer::class, new FakeMailer());
+
+// Now any class that needs Mailer receives FakeMailer
+$service = $container->make(NotificationService::class);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">⚙️ Config with Environment Variables</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Config/database.php
+return [
+    'connections' => [
+        'main' => [
+            'driver'   => $_ENV['DB_DRIVER']   ?? 'mysql',
+            'host'     => $_ENV['DB_HOST']     ?? '127.0.0.1',
+            'database' => $_ENV['DB_NAME']     ?? 'my_app',
+            'username' => $_ENV['DB_USER']     ?? 'root',
+            'password' => $_ENV['DB_PASSWORD'] ?? '',
+        ],
+    ],
+];</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🎯 Service Provider Pattern</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class AppServiceProvider
+{
+    public function register(Container $container): void
+    {
+        $container->singleton(MailerInterface::class, ...);
+        $container->singleton(StorageInterface::class, ...);
+        $container->singleton(PaymentGateway::class, ...);
+    }
+
+    public function boot(Application $app): void
+    {
+        // Things that need to run after register
+    }
+}
+
+// In bootstrap
+(new AppServiceProvider)->register($app->container());
+(new AppServiceProvider)->boot($app);</code></pre>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">FAQ</h2>
+
+      <div class="space-y-4">
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What's the difference between bind and singleton?</div>
+          <div class="method-desc">
+            <code>bind</code> builds a new instance every time. <code>singleton</code> builds once and returns the same instance.
+            Use singleton for stateless services, bind for stateful ones.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why does <code>make()</code> throw "not instantiable"?</div>
+          <div class="method-desc">
+            That means the class is abstract or an interface and you haven't bound it. Always bind an implementation for interfaces.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Can I use the Container inside a constructor?</div>
+          <div class="method-desc">
+            Yes. The container resolves itself as a dependency:
+            <div class="code-block mt-2">
+              <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class MyService
+{
+    public function __construct(private Container $container) {}
+}</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Where are config files stored?</div>
+          <div class="method-desc">
+            All files in <code>Config/*.php</code> are loaded automatically. The top-level key comes from the filename.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I change Config at runtime?</div>
+          <div class="method-desc">
+            With <code>set()</code>. Note that changes only persist for the current request.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why doesn't constructor autowiring support interfaces?</div>
+          <div class="method-desc">
+            Because PHP reflection can't guess the right implementation. You need to bind it explicitly.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-8 pb-16 border-t border-slate-200">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="text-sm text-slate-500">
+          <div class="font-semibold text-slate-700 mb-0.5">Kernel · Anvil v1.0.0</div>
+          <div>© 2026 · MIT License</div>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="index.html" class="text-slate-500 hover:text-amber-600 transition">Home</a>
+          <a href="database.html" class="text-slate-500 hover:text-amber-600 transition">Next: Database →</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script src="assets/sidebar.js"></script>
+</body>
+</html>

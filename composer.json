@@ -1,0 +1,62 @@
+{
+    "name": "heydar/anvil",
+    "description": "A lightweight, zero-dependency PHP framework with built-in RTL and Persian date support.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "twig/twig": "^3.28"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "*",
+        "phpstan/phpstan": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Core\\": "Core/",
+            "App\\": "App/"
+        },
+        "files": [
+            "Core/View/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TestFixtures\\": "tests/fixtures/"
+        }
+    },
+    "scripts": {
+        "test": "php tests/run-all.php",
+        "test:unit": "php tests/run-all.php --filter=unit",
+        "migrate": "php bin/console migrate run",
+        "migrate:rollback": "php bin/console migrate rollback",
+        "migrate:reset": "php bin/console migrate reset",
+        "seed": "php bin/console seed",
+        "serve": "php -S localhost:8000 -t public",
+        "lint": "php-cs-fixer fix --dry-run --diff",
+        "lint:fix": "php-cs-fixer fix",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "analyse:ci": "phpstan analyse --memory-limit=512M --no-progress",
+        "ci": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ],
+        "post-install-cmd": [
+            "@php bin/console migrate run --no-interaction || true"
+        ],
+        "post-update-cmd": [
+            "@php bin/console migrate run --no-interaction || true"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "allow-plugins": {
+            "phpstan/phpstan": true,
+            "friendsofphp/php-cs-fixer": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

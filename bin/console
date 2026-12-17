@@ -1,0 +1,17 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    exit('This script can only be run from CLI.');
+}
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Core\Application;
+use Core\Console\ConsoleApplication;
+
+$app = Application::boot(dirname(__DIR__));
+
+$console = new ConsoleApplication($app, colored: true);
+exit($console->run($argv));

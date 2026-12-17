@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>View — Anvil Documentation</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/twig.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Vazirmatn', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+    colors: { brand: { 50:'#fffbeb',100:'#fef3c7',500:'#f59e0b',600:'#d97706',700:'#b45309',900:'#78350f' } }
+  } }
+}
+</script>
+
+<style>
+  body { font-family: 'Vazirmatn', sans-serif; -webkit-font-smoothing: antialiased; }
+  pre code.hljs { direction: ltr; text-align: left; border-radius: .75rem; font-size: .82rem; line-height: 1.7; padding: 1.15rem 1.25rem; font-family: 'JetBrains Mono', ui-monospace, monospace; background: #0f172a !important; }
+  code:not(pre code) { direction: ltr; display: inline-block; padding: .08rem .45rem; border-radius: .35rem; background: #fffbeb; color: #b45309; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .82em; font-weight: 500; border: 1px solid #fef3c7; }
+  .code-block { position: relative; }
+  .copy-btn { position: absolute; top: .55rem; right: .55rem; background: rgba(255,255,255,.06); color: #94a3b8; border: 1px solid rgba(255,255,255,.08); padding: .22rem .55rem; border-radius: .4rem; font-size: .68rem; cursor: pointer; transition: all .15s; font-family: 'Vazirmatn', sans-serif; }
+  .copy-btn:hover { background: rgba(255,255,255,.12); color: #e2e8f0; }
+  .copy-btn.copied { background: #10b981; color: #fff; border-color: #10b981; }
+  .nav-link { transition: all .12s; position: relative; padding: .4rem .75rem; border-radius: .5rem; display: block; font-size: .875rem; color: #475569; }
+  .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+  .nav-link.active { background: #fffbeb; color: #b45309; font-weight: 600; }
+  .nav-link.active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: #f59e0b; border-radius: 3px; }
+  .nav-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 5rem; }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: .375rem; font-size: .72rem; font-weight: 600; letter-spacing: .01em; }
+  .badge-amber   { background: #fef3c7; color: #78350f; }
+  .badge-blue    { background: #dbeafe; color: #1e40af; }
+  .badge-emerald { background: #d1fae5; color: #065f46; }
+  .badge-slate   { background: #f1f5f9; color: #334155; }
+  .method { padding: 1rem; border-radius: .65rem; border: 1px solid #e2e8f0; background: #fff; transition: all .15s; }
+  .method:hover { border-color: #fde68a; }
+  .method-sig { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: #b45309; font-weight: 600; direction: ltr; display: block; margin-bottom: .35rem; }
+  .method-desc { font-size: .85rem; color: #64748b; line-height: 1.6; }
+  .callout { padding: 1rem 1.15rem; border-radius: .65rem; border-left: 3px solid; font-size: .875rem; line-height: 1.7; }
+  .callout-info   { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+  .callout-tip    { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+  .callout-warn   { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .callout-danger { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .callout-title { font-weight: 700; margin-bottom: .3rem; }
+  .file-path { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: #64748b; padding: .2rem .5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .35rem; display: inline-block; direction: ltr; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+</style>
+</head>
+
+<body class="bg-white text-slate-800" x-data="{ mobileMenu: false }">
+
+<!-- HEADER -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-lg border-b border-slate-200">
+  <div class="max-w-screen-2xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button @click="mobileMenu = !mobileMenu" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-xs font-bold shrink-0">A</div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 text-sm leading-tight truncate">Anvil</div>
+          <div class="text-[10px] text-amber-600 leading-tight font-medium">Documentation</div>
+        </div>
+      </a>
+      <span class="hidden sm:inline-flex badge badge-slate">v1.0.0</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="https://github.com/your-username/anvil" target="_blank" rel="noopener"
+         class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.1.79-.25.79-.55v-2c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.9-.39 2.88-.39.98 0 1.96.13 2.88.39 2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.77 1.06.77 2.14v3.17c0 .31.21.66.8.55C20.21 21.42 23.5 17.1 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="index.html#install" class="px-3.5 py-1.5 text-sm rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium">Install</a>
+    </div>
+  </div>
+</header>
+
+<div class="pt-14 max-w-screen-2xl mx-auto flex">
+
+  <!-- SIDEBAR -->
+  <aside class="fixed lg:sticky top-14 inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 overflow-y-auto h-[calc(100vh-3.5rem)] transform transition-transform lg:translate-x-0 shrink-0"
+    :class="mobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+    <nav class="p-4 space-y-0.5">
+      <div class="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overview</div>
+      <a href="index.html" class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Home</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Core</div>
+      <a href="kernel.html"   class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Kernel</a>
+      <a href="database.html" class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Database</a>
+      <a href="model.html"    class="nav-link"><span class="nav-dot" style="background:#8b5cf6"></span>Model</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">HTTP</div>
+      <a href="http.html"      class="nav-link"><span class="nav-dot" style="background:#10b981"></span>HTTP</a>
+      <a href="auth.html"      class="nav-link"><span class="nav-dot" style="background:#f43f5e"></span>Auth</a>
+      <a href="validator.html" class="nav-link"><span class="nav-dot" style="background:#14b8a6"></span>Validator</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Features</div>
+      <a href="cache.html"   class="nav-link"><span class="nav-dot" style="background:#d946ef"></span>Cache</a>
+      <a href="queue.html"   class="nav-link"><span class="nav-dot" style="background:#84cc16"></span>Queue</a>
+      <a href="storage.html" class="nav-link"><span class="nav-dot" style="background:#f97316"></span>Storage</a>
+      <a href="view.html"    class="nav-link"><span class="nav-dot" style="background:#06b6d4"></span>View</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tooling</div>
+      <a href="log.html"     class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Log</a>
+      <a href="console.html" class="nav-link"><span class="nav-dot" style="background:#64748b"></span>Console</a>
+    </nav>
+  </aside>
+
+  <div x-show="mobileMenu" @click="mobileMenu=false" x-transition.opacity class="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-10 max-w-3xl">
+
+    <!-- INTRO -->
+    <section id="intro" class="mb-16">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="badge badge-amber">Stable</span>
+        <span class="badge badge-blue">PHP 8.2+</span>
+        <span class="badge badge-emerald">Twig 3.28</span>
+        <span class="badge badge-slate">RTL Ready</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-5 leading-tight">
+        The complete guide<br>to templating and rendering
+      </h1>
+
+      <p class="text-lg text-slate-600 leading-8 mb-8">
+        View is a lightweight wrapper around Twig 3.x adapted by default for Persian and the Jalali calendar.
+        This guide covers installation, templating patterns, Twig variables, and best practices.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mb-10">
+        <a href="#installation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium text-sm">
+          Get Started
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#variables" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-700 transition font-medium text-sm">
+          Twig Variables
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🎨</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">View</div>
+          <div class="text-xs text-slate-500 leading-5">Twig wrapper + Layout</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">📅</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Jalali</div>
+          <div class="text-xs text-slate-500 leading-5">Calendar + Format + Human</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🔗</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Variables</div>
+          <div class="text-xs text-slate-500 leading-5">Global + Route-specific</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🛡️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">XSS Protection</div>
+          <div class="text-xs text-slate-500 leading-5">Autoescape + Context</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="installation" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Installation</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        View builds on the Kernel and requires Twig 3.x.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">composer require twig/twig</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">composer.json</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-json">{
+    "require": {
+        "php": ">=8.2",
+        "twig/twig": "^3.28"
+    },
+    "autoload": {
+        "psr-4": {
+            "Core\\": "Core/",
+            "App\\":  "App/"
+        },
+        "files": [
+            "Core/View/helpers.php"
+        ]
+    }
+}</code></pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ After Editing composer.json</div>
+        Always run <code>composer dump-autoload</code>.
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Quick Start</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Render a page in 3 steps.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">1. Configuration</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Config/view.php
+return [
+    'paths' => [
+        dirname(__DIR__) . '/App/Views',
+    ],
+    'cache'            => dirname(__DIR__) . '/Storage/cache/views',
+    'debug'            => (bool) ($_ENV['APP_DEBUG'] ?? true),
+    'auto_reload'      => true,
+    'strict_variables' => false,
+];</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">2. Register in the Container</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// In Application::registerServices()
+$this->container->singleton(\Core\View\View::class, function () {
+    return new \Core\View\View(
+        $this->config->get('view', [])
+    );
+});</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">3. Use in a Controller</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class HomeController extends Controller
+{
+    public function index(): Response
+    {
+        return $this->render('home/index.twig', [
+            'title' => 'Home',
+            'users' => User::limit(5)->get(),
+        ]);
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- STRUCTURE -->
+    <section id="structure" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Directory Structure</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Standard project organization:
+      </p>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">your-project/
+├── Core/
+│   ├── Support/
+│   │   └── Jalali.php                  ← Jalali date conversion
+│   └── View/
+│       ├── View.php                    ← Wrapper around Twig
+│       ├── PersianExtension.php        ← Persian filters
+│       ├── UrlExtension.php            ← url(), asset() functions
+│       └── helpers.php                 ← e(), fa_num(), ...
+│
+├── App/
+│   └── Views/                          ← all templates here
+│       ├── layouts/                    ← base layouts
+│       │   ├── app.twig                ← dashboard
+│       │   └── auth.twig               ← login/register
+│       ├── partials/                   ← reusable fragments
+│       │   ├── head.twig
+│       │   ├── flash.twig
+│       │   ├── form-errors.twig
+│       │   ├── sidebar.twig
+│       │   └── topbar.twig
+│       ├── auth/                       ← Auth pages
+│       ├── dashboard/                  ← dashboard
+│       ├── profile/                    ← user profile
+│       ├── home/                       ← public pages
+│       └── errors/                     ← error pages
+│           ├── 404.twig
+│           ├── 403.twig
+│           └── 500.twig
+│
+└── Storage/
+    └── cache/
+        └── views/                      ← Twig compiled cache</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Naming Conventions</h3>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-2 text-left">Type</th>
+              <th class="px-3 py-2 text-left">Naming</th>
+              <th class="px-3 py-2 text-left">Example</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2">Layout</td><td class="px-3 py-2 font-mono">lowercase</td><td class="px-3 py-2 font-mono">app.twig, auth.twig</td></tr>
+            <tr><td class="px-3 py-2">Partial</td><td class="px-3 py-2 font-mono">kebab-case</td><td class="px-3 py-2 font-mono">form-errors.twig</td></tr>
+            <tr><td class="px-3 py-2">Page</td><td class="px-3 py-2 font-mono">action or index</td><td class="px-3 py-2 font-mono">index.twig, edit.twig</td></tr>
+            <tr><td class="px-3 py-2">Widget</td><td class="px-3 py-2 font-mono">snake_case</td><td class="px-3 py-2 font-mono">ai_chart.twig</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW -->
+    <section id="view-core" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">View</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">View</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/View/View.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        A lightweight wrapper around <code>Twig\Environment</code> that automatically configures:
+      </p>
+
+      <div class="grid sm:grid-cols-2 gap-3 mb-6">
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">Autoescape HTML</div>
+          <div class="method-desc">Every <code>{{ }}</code> is escaped automatically.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">PersianExtension</div>
+          <div class="method-desc">Persian filters are added automatically.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">UrlExtension</div>
+          <div class="method-desc">The <code>url()</code>, <code>asset()</code>, <code>auth_user()</code> functions.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">Automatic Cache</div>
+          <div class="method-desc">Compiled templates in <code>Storage/cache/views/</code>.</div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">API</h3>
+      <div class="grid gap-3">
+        <div class="method"><span class="method-sig">__construct(array $config = [])</span><div class="method-desc">Accepts paths, cache, debug, auto_reload, strict_variables.</div></div>
+        <div class="method"><span class="method-sig">render(string $template, array $data = []): string</span></div>
+        <div class="method"><span class="method-sig">exists(string $template): bool</span></div>
+        <div class="method"><span class="method-sig">share(string $key, mixed $value): void</span></div>
+        <div class="method"><span class="method-sig">shareMany(array $data): void</span></div>
+        <div class="method"><span class="method-sig">getTwig(): Environment</span><div class="method-desc">Access the raw Twig for advanced configuration.</div></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3 mt-6">Cache & Debug</h3>
+      <div class="code-block mb-4">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">'cache'       => dirname(__DIR__) . '/Storage/cache/views',
+'debug'       => true,   // cache disabled + dump() enabled
+'auto_reload' => true,   // changes applied immediately</code></pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ In Production</div>
+        Set <code>debug = false</code> and <code>cache = Storage/cache/views</code>.
+        Whenever you change a template, clear the cache: <code>rm -rf Storage/cache/views/*</code>
+      </div>
+    </section>
+
+    <!-- GLOBAL VARIABLES -->
+    <section id="variables" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Variables</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Global Twig Variables</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        These variables are automatically passed to every view by <code>Controller::globalViewData()</code>.
+        You don't need to pass them manually to <code>render()</code>.
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-2 text-left">Variable</th>
+              <th class="px-3 py-2 text-left">Type</th>
+              <th class="px-3 py-2 text-left">Description</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono text-amber-700">auth_user</td>
+              <td class="px-3 py-2 font-mono">?Model</td>
+              <td class="px-3 py-2">The logged-in user, or <code>null</code></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-amber-700">auth_avatar_url</td>
+              <td class="px-3 py-2 font-mono">?string</td>
+              <td class="px-3 py-2">The user's avatar URL, or <code>null</code></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-amber-700">csrf_token</td>
+              <td class="px-3 py-2 font-mono">string</td>
+              <td class="px-3 py-2">The current CSRF token (64 hex chars)</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-amber-700">request_path</td>
+              <td class="px-3 py-2 font-mono">string</td>
+              <td class="px-3 py-2">The current URL path (e.g. <code>/profile/edit</code>)</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-amber-700">flash</td>
+              <td class="px-3 py-2 font-mono">array</td>
+              <td class="px-3 py-2">One-time messages: <code>flash.success</code>, <code>flash.error</code>, <code>flash.errors</code></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-amber-700">old</td>
+              <td class="px-3 py-2 font-mono">array</td>
+              <td class="px-3 py-2">Previous form values after a validation error</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-amber-700">app_name</td>
+              <td class="px-3 py-2 font-mono">string</td>
+              <td class="px-3 py-2">The app name from <code>Config/app.php</code></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-amber-700">app_debug</td>
+              <td class="px-3 py-2 font-mono">bool</td>
+              <td class="px-3 py-2">Whether debug mode is enabled</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Usage Examples</h3>
+
+      <h4 class="text-sm font-bold text-slate-700 mb-2 mt-4">🔐 Login Check</h4>
+      <div class="code-block mb-4">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{% if auth_user %}
+    &lt;div class="user-menu"&gt;
+        &lt;img src="{{ auth_avatar_url }}" alt="{{ auth_user.name }}"&gt;
+        Hello, {{ auth_user.name }}
+    &lt;/div&gt;
+{% else %}
+    &lt;a href="{{ url('login') }}"&gt;Log in&lt;/a&gt;
+{% endif %}</code></pre>
+      </div>
+
+      <h4 class="text-sm font-bold text-slate-700 mb-2">📝 Form With CSRF</h4>
+      <div class="code-block mb-4">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">&lt;form method="POST" action="{{ url('profile.update') }}"&gt;
+    &lt;input type="hidden" name="_token" value="{{ csrf_token }}"&gt;
+    &lt;input name="name" value="{{ old.name ?? auth_user.name }}"&gt;
+    &lt;button&gt;Save&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+
+      <h4 class="text-sm font-bold text-slate-700 mb-2">💬 Showing Messages</h4>
+      <div class="code-block mb-4">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{% if flash.success %}
+    &lt;div class="alert-success"&gt;{{ flash.success }}&lt;/div&gt;
+{% endif %}
+
+{% if flash.errors %}
+    &lt;ul&gt;
+        {% for field, messages in flash.errors %}
+            {% for msg in messages %}
+                &lt;li&gt;{{ msg }}&lt;/li&gt;
+            {% endfor %}
+        {% endfor %}
+    &lt;/ul&gt;
+{% endif %}</code></pre>
+      </div>
+
+      <h4 class="text-sm font-bold text-slate-700 mb-2">🎯 Highlight the Active Menu</h4>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">&lt;a href="{{ url('profile.index') }}"
+   class="{{ request_path starts with '/profile' ? 'active' : '' }}"&gt;
+    Profile
+&lt;/a&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- CUSTOM VARIABLES -->
+    <section id="custom-vars" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Adding Custom Variables</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        To add a variable, simply pass it to <code>render()</code>:
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">public function index(Request $request): Response
+{
+    return $this->render('users/index.twig', [
+        'users'   => User::paginate(20, 1)['data'],
+        'total'   => User::count(),
+        'filters' => $request->query(),
+    ]);
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Globals From a Service Provider</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// In bootstrap
+$app->view()->shareMany([
+    'site_name'     => 'MyApp',
+    'copyright'     => '2026 — All rights reserved',
+    'support_email' => 'support@example.com',
+]);
+
+// Now in every template:
+// {{ site_name }}</code></pre>
+      </div>
+
+      <div class="callout callout-tip mt-4">
+        <div class="callout-title">💡 Override in render</div>
+        If you pass the same key to <code>render()</code>, the shared value is overridden.
+      </div>
+    </section>
+
+    <!-- JALALI -->
+    <section id="jalali" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Jalali</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Jalali</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Support/Jalali.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        A utility class for working with the Jalali (Persian) calendar. The Gregorian ↔ Jalali conversion
+        uses the <b>Roozbeh Pournader</b> algorithm.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Conversion</h3>
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">toJalali(int $gy, int $gm, int $gd): array</span><div class="method-desc">Gregorian → Jalali. Returns <code>[jy, jm, jd]</code></div></div>
+        <div class="method"><span class="method-sig">toGregorian(int $jy, int $jm, int $jd): array</span><div class="method-desc">Jalali → Gregorian. Returns <code>[gy, gm, gd]</code></div></div>
+      </div>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Support\Jalali;
+
+// 2024-03-20 → 1403/01/01
+[$jy, $jm, $jd] = Jalali::toJalali(2024, 3, 20);
+
+// 1403/01/01 → 2024-03-20
+[$gy, $gm, $gd] = Jalali::toGregorian(1403, 1, 1);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Format</h3>
+      <div class="method mb-6">
+        <span class="method-sig">format(string $format, mixed $time): string</span>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-2 text-left">Char</th>
+              <th class="px-3 py-2 text-left">Description</th>
+              <th class="px-3 py-2 text-left">Example</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2 font-mono">Y</td><td class="px-3 py-2">4-digit year</td><td class="px-3 py-2 font-mono">1403</td></tr>
+            <tr><td class="px-3 py-2 font-mono">y</td><td class="px-3 py-2">2-digit year</td><td class="px-3 py-2 font-mono">03</td></tr>
+            <tr><td class="px-3 py-2 font-mono">m</td><td class="px-3 py-2">Month with zero</td><td class="px-3 py-2 font-mono">01</td></tr>
+            <tr><td class="px-3 py-2 font-mono">n</td><td class="px-3 py-2">Month without zero</td><td class="px-3 py-2 font-mono">1</td></tr>
+            <tr><td class="px-3 py-2 font-mono">d / j</td><td class="px-3 py-2">Day with / without zero</td><td class="px-3 py-2 font-mono">05 / 5</td></tr>
+            <tr><td class="px-3 py-2 font-mono">F / M</td><td class="px-3 py-2">Month name</td><td class="px-3 py-2">Farvardin</td></tr>
+            <tr><td class="px-3 py-2 font-mono">l / D</td><td class="px-3 py-2">Weekday name</td><td class="px-3 py-2">Saturday</td></tr>
+            <tr><td class="px-3 py-2 font-mono">H / i / s</td><td class="px-3 py-2">Time</td><td class="px-3 py-2 font-mono">14:30:45</td></tr>
+            <tr><td class="px-3 py-2 font-mono">A / a</td><td class="px-3 py-2">AM/PM</td><td class="px-3 py-2">PM / p</td></tr>
+            <tr><td class="px-3 py-2 font-mono">\</td><td class="px-3 py-2">Escape</td><td class="px-3 py-2 font-mono">\Y = Y</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$ts = strtotime('2024-03-20 14:30:00');
+
+Jalali::format('Y/m/d', $ts);         // 1403/01/01
+Jalali::format('j F Y', $ts);         // 1 Farvardin 1403
+Jalali::format('l j F Y', $ts);       // Wednesday 1 Farvardin 1403
+Jalali::format('Y/m/d H:i:s', $ts);   // 1403/01/01 14:30:00</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Persian Digits</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">Jalali::toPersianDigits('123');         // '۱۲۳'
+Jalali::toPersianDigits('2026');        // '۲۰۲۶'
+Jalali::toEnglishDigits('۱۲۳');         // '123'</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Human Diff</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">Jalali::humanDiff(time() - 10);         // just now
+Jalali::humanDiff(time() - 300);        // 5 minutes ago
+Jalali::humanDiff(time() - 7200);       // 2 hours ago
+Jalali::humanDiff(time() - 86400 * 3);  // 3 days ago
+Jalali::humanDiff(time() + 3600);       // in the future</code></pre>
+      </div>
+    </section>
+
+    <!-- TWIG SYNTAX -->
+    <section id="twig-syntax" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Twig</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Basic Twig Syntax</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Twig has three kinds of brackets:
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-2 text-left">Bracket</th>
+              <th class="px-3 py-2 text-left">Usage</th>
+              <th class="px-3 py-2 text-left">Example</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2 font-mono">{&#123; &#125;}</td><td class="px-3 py-2">Print a value</td><td class="px-3 py-2 font-mono">&#123;&#123; user.name &#125;&#125;</td></tr>
+            <tr><td class="px-3 py-2 font-mono">&#123;% %&#125;</td><td class="px-3 py-2">Statement (tag)</td><td class="px-3 py-2 font-mono">&#123;% if x %&#125;...&#123;% endif %&#125;</td></tr>
+            <tr><td class="px-3 py-2 font-mono">&#123;# #&#125;</td><td class="px-3 py-2">Comment</td><td class="px-3 py-2 font-mono">&#123;# explanation #&#125;</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{# Condition #}
+{% if user.is_admin %}
+    Admin
+{% elseif user.is_manager %}
+    Manager
+{% else %}
+    Regular user
+{% endif %}
+
+{# Loop #}
+{% for item in items %}
+    &lt;li&gt;{{ loop.index }}. {{ item.name }}&lt;/li&gt;
+{% else %}
+    &lt;li&gt;Empty&lt;/li&gt;
+{% endfor %}
+
+{# set #}
+{% set greeting = 'Hello' %}
+
+{# concat #}
+{{ 'Hi ' ~ user.name }}
+
+{# filters #}
+{{ user.name|upper }}
+{{ items|length }}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3 mt-6">for Loop — Keys</h3>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-2 text-left">Variable</th>
+              <th class="px-3 py-2 text-left">Description</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2 font-mono">loop.index</td><td class="px-3 py-2">Index (1-based)</td></tr>
+            <tr><td class="px-3 py-2 font-mono">loop.index0</td><td class="px-3 py-2">Index (0-based)</td></tr>
+            <tr><td class="px-3 py-2 font-mono">loop.first / loop.last</td><td class="px-3 py-2">First / last?</td></tr>
+            <tr><td class="px-3 py-2 font-mono">loop.length</td><td class="px-3 py-2">Total count</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FILTERS & FUNCTIONS -->
+    <section id="twig-filters" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Filters & Functions</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Custom Filters (Persian)</h3>
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">{{ value|fa_num }}</span><div class="method-desc">Convert digits to Persian.</div></div>
+        <div class="method"><span class="method-sig">{{ value|en_num }}</span><div class="method-desc">Convert digits to English.</div></div>
+        <div class="method"><span class="method-sig">{{ timestamp|jalali }}</span><div class="method-desc">Default format <code>Y/m/d</code>.</div></div>
+        <div class="method"><span class="method-sig">{{ timestamp|jalali('j F Y') }}</span><div class="method-desc">Custom format.</div></div>
+        <div class="method"><span class="method-sig">{{ timestamp|jalali_full }}</span><div class="method-desc">Shorthand for <code>j F Y</code>.</div></div>
+        <div class="method"><span class="method-sig">{{ timestamp|jalali_diff }}</span><div class="method-desc">Human-readable (“2 hours ago”).</div></div>
+        <div class="method"><span class="method-sig">{{ price|fa_price }}</span><div class="method-desc">Price with commas and “Toman”.</div></div>
+        <div class="method"><span class="method-sig">{{ price|fa_price('Rial') }}</span><div class="method-desc">With a custom unit.</div></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Custom Functions</h3>
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">url(name, params = [])</span><div class="method-desc">Generate a URL from a route name.</div></div>
+        <div class="method"><span class="method-sig">asset(path)</span><div class="method-desc">URL of a static file.</div></div>
+        <div class="method"><span class="method-sig">auth_user()</span><div class="method-desc">The logged-in user or <code>null</code>.</div></div>
+        <div class="method"><span class="method-sig">auth_check()</span><div class="method-desc">Is the user logged in?</div></div>
+        <div class="method"><span class="method-sig">csrf_token()</span><div class="method-desc">The current CSRF token.</div></div>
+        <div class="method"><span class="method-sig">csrf_field()</span><div class="method-desc">Ready-made HTML input.</div></div>
+        <div class="method"><span class="method-sig">jalali(time, format = 'Y/m/d')</span><div class="method-desc">Jalali date (function and filter).</div></div>
+        <div class="method"><span class="method-sig">now_jalali(format = 'Y/m/d')</span><div class="method-desc">Today's date in Jalali.</div></div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">&lt;span&gt;{{ "1234"|fa_num }}&lt;/span&gt;       {# ۱۲۳۴ #}
+&lt;time&gt;{{ user.created_at|jalali }}&lt;/time&gt;
+&lt;span&gt;{{ comment.created_at|jalali_diff }}&lt;/span&gt;
+&lt;div class="price"&gt;{{ product.price|fa_price }}&lt;/div&gt;
+
+&lt;a href="{{ url('profile.index') }}"&gt;Profile&lt;/a&gt;
+&lt;img src="{{ asset('img/logo.png') }}"&gt;
+
+&lt;form method="POST"&gt;
+    {{ csrf_field()|raw }}
+&lt;/form&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- INHERITANCE -->
+    <section id="twig-inherit" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Inheritance & Include</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Base Layout</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{# App/Views/layouts/app.twig #}
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en" dir="ltr"&gt;
+&lt;head&gt;
+    {% include 'partials/head.twig' with {title: title ?? 'MyApp'} %}
+&lt;/head&gt;
+&lt;body&gt;
+    {% include 'partials/topbar.twig' %}
+
+    &lt;div class="flex pt-14"&gt;
+        {% include 'partials/sidebar.twig' %}
+        &lt;main&gt;
+            {% include 'partials/flash.twig' %}
+            {% block content %}{% endblock %}
+        &lt;/main&gt;
+    &lt;/div&gt;
+
+    {% block scripts %}{% endblock %}
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Child Template</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{# App/Views/users/index.twig #}
+{% extends 'layouts/app.twig' %}
+
+{% block content %}
+    &lt;h1&gt;User list&lt;/h1&gt;
+    &lt;ul&gt;
+        {% for user in users %}
+            &lt;li&gt;{{ user.name }} — {{ user.created_at|jalali }}&lt;/li&gt;
+        {% endfor %}
+    &lt;/ul&gt;
+{% endblock %}</code></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Block With parent()</div>
+        To preserve the parent block content and add to it:
+        <div class="code-block mt-2">
+          <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{% block scripts %}
+    {{ parent() }}
+    &lt;script src="/js/users.js"&gt;&lt;/script&gt;
+{% endblock %}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- XSS -->
+    <section id="twig-xss" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">XSS Protection</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Twig escapes every <code>{{ }}</code> by default.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{# Safe — autoescape on #}
+{{ user_input }}
+
+{# Input: &lt;script&gt;alert(1)&lt;/script&gt; #}
+{# Output: &amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt; #}</code></pre>
+      </div>
+
+      <div class="callout callout-danger">
+        <div class="callout-title">🚨 Never Use raw on User Input</div>
+        <ul class="ml-5 list-disc mt-2 space-y-1">
+          <li><code>{{ user.password|raw }}</code></li>
+          <li><code>&lt;script&gt;var user = {{ user|json_encode|raw }};&lt;/script&gt;</code> for sensitive data</li>
+          <li><code>{{ api_key }}</code> without masking</li>
+          <li><code>{{ user_input|raw }}</code> without sanitizing</li>
+        </ul>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3 mt-6">Passing Data to JavaScript</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{# ✓ Good: use data-* #}
+&lt;div id="app"
+     data-user-id="{{ user.id }}"
+     data-user-name="{{ user.name }}"
+     x-data="myComponent()"&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- PATTERNS -->
+    <section id="patterns" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Guide</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Templating Patterns</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Form Pattern</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{% extends 'layouts/app.twig' %}
+
+{% block content %}
+    &lt;div class="max-w-2xl"&gt;
+        &lt;h1 class="text-2xl font-bold mb-6"&gt;Create user&lt;/h1&gt;
+
+        &lt;form method="POST" action="{{ url('users.store') }}"
+              class="bg-white rounded-xl border border-slate-200 p-6 space-y-5"&gt;
+
+            &lt;input type="hidden" name="_token" value="{{ csrf_token }}"&gt;
+
+            {% include 'partials/form-errors.twig' %}
+
+            &lt;div&gt;
+                &lt;label class="block text-sm font-medium text-slate-700 mb-1.5"&gt;
+                    Name
+                &lt;/label&gt;
+                &lt;input type="text" name="name" required
+                       value="{{ old.name ?? '' }}"
+                       class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200"&gt;
+            &lt;/div&gt;
+
+            &lt;div class="flex items-center gap-3 pt-2"&gt;
+                &lt;button type="submit"
+                        class="px-5 py-2.5 rounded-lg bg-indigo-600 text-white"&gt;
+                    Save
+                &lt;/button&gt;
+                &lt;a href="{{ url('users.index') }}"&gt;Cancel&lt;/a&gt;
+            &lt;/div&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+{% endblock %}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Empty State Pattern</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{# App/Views/partials/empty-state.twig #}
+&lt;div class="p-12 text-center"&gt;
+    &lt;div class="mx-auto w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-4 text-3xl"&gt;
+        {{ icon ?? '📭' }}
+    &lt;/div&gt;
+    &lt;h3 class="font-bold text-slate-900 mb-1"&gt;{{ title ?? 'Nothing here' }}&lt;/h3&gt;
+    {% if description %}
+        &lt;p class="text-sm text-slate-500 mb-5"&gt;{{ description }}&lt;/p&gt;
+    {% endif %}
+    {% if action_url %}
+        &lt;a href="{{ action_url }}"&gt;{{ action_label ?? 'Start' }}&lt;/a&gt;
+    {% endif %}
+&lt;/div&gt;</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Pagination Partial</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{# App/Views/partials/pagination.twig #}
+{% if page.last_page > 1 %}
+    &lt;div class="p-4 border-t border-slate-100 flex items-center justify-between"&gt;
+        &lt;div class="text-xs text-slate-500"&gt;
+            Page {{ page.current_page|fa_num }} of {{ page.last_page|fa_num }}
+        &lt;/div&gt;
+
+        &lt;nav class="flex items-center gap-1"&gt;
+            {% for i in 1..page.last_page %}
+                {% if i == page.current_page %}
+                    &lt;span class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white"&gt;
+                        {{ i|fa_num }}
+                    &lt;/span&gt;
+                {% else %}
+                    &lt;a href="?page={{ i }}"&gt;{{ i|fa_num }}&lt;/a&gt;
+                {% endif %}
+            {% endfor %}
+        &lt;/nav&gt;
+    &lt;/div&gt;
+{% endif %}</code></pre>
+      </div>
+    </section>
+
+    <!-- RTL -->
+    <section id="rtl" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">RTL Support</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        RTL is a first-class citizen. Keep these in mind:
+      </p>
+
+      <div class="space-y-3 mb-6">
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">1. <code>dir="rtl"</code></div>
+          <div class="method-desc">On the <code>&lt;html&gt;</code> of every layout.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">2. Vazirmatn font</div>
+          <div class="method-desc">In CSS or via CDN.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">3. Persian digits</div>
+          <div class="method-desc">Display with the <code>fa_num</code> filter.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">4. LTR for specific data</div>
+          <div class="method-desc">Emails, URLs, API keys, code — all with <code>dir="ltr"</code> and <code>text-left</code>.</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-twig">{# RTL layout #}
+&lt;html lang="fa" dir="rtl"&gt;
+
+{# Email — LTR #}
+&lt;span dir="ltr"&gt;{{ user.email }}&lt;/span&gt;
+
+{# API key — LTR + font-mono #}
+&lt;code dir="ltr" class="font-mono"&gt;{{ key }}&lt;/code&gt;
+
+{# Persian digits #}
+&lt;span&gt;{{ count|fa_num }}&lt;/span&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">API Reference</h2>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">View</h3>
+          <span class="file-path">Core/View/View.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">__construct(array $config = [])</span></div>
+          <div class="method"><span class="method-sig">render(string $template, array $data = []): string</span></div>
+          <div class="method"><span class="method-sig">exists(string $template): bool</span></div>
+          <div class="method"><span class="method-sig">share() / shareMany() / getTwig()</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Jalali</h3>
+          <span class="file-path">Core/Support/Jalali.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">static toPersianDigits() / toEnglishDigits()</span></div>
+          <div class="method"><span class="method-sig">static toJalali() / toGregorian()</span></div>
+          <div class="method"><span class="method-sig">static format() / humanDiff()</span></div>
+          <div class="method"><span class="method-sig">static monthName() / weekday()</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Helpers</h3>
+          <span class="file-path">Core/View/helpers.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">e(mixed $value): string</span></div>
+          <div class="method"><span class="method-sig">fa_num() / en_num()</span></div>
+          <div class="method"><span class="method-sig">jalali(mixed $time, string $format = 'Y/m/d'): string</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">FAQ</h2>
+
+      <div class="space-y-4">
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why is <code>composer dump-autoload</code> required?</div>
+          <div class="method-desc">
+            Because Twig and <code>helpers.php</code> are loaded via Composer. Every time you touch <code>composer.json</code>, rebuild the autoloader.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What's the difference between a global and a route-specific variable?</div>
+          <div class="method-desc">
+            <b>Global:</b> available in every template (e.g. <code>auth_user</code>).<br>
+            <b>Route-specific:</b> only in the page a controller set up (e.g. <code>users</code> in the user list).
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Can I use Blade instead of Twig?</div>
+          <div class="method-desc">
+            Only by rewriting <code>View.php</code>. Since we have a wrapper, only this file changes.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why is cache disabled in debug mode?</div>
+          <div class="method-desc">
+            Because we want every template change to apply immediately. In production, cache is enabled and changes require clearing the cache.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What's the difference between <code>include</code> and <code>embed</code>?</div>
+          <div class="method-desc">
+            <code>include</code> pulls in content but you can't change it.
+            <code>embed</code> is like include but you can override inner blocks.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I add a new Twig filter?</div>
+          <div class="method-desc">
+            <div class="code-block mt-2">
+              <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class MyExtension extends AbstractExtension
+{
+    public function getFilters(): array
+    {
+        return [
+            new TwigFilter('shout', fn($s) => strtoupper($s) . '!'),
+        ];
+    }
+}
+
+// In View::__construct
+$this->twig->addExtension(new MyExtension());</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-8 pb-16 border-t border-slate-200">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="text-sm text-slate-500">
+          <div class="font-semibold text-slate-700 mb-0.5">View · Anvil v1.0.0</div>
+          <div>© 2026 · MIT License</div>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="storage.html" class="text-slate-500 hover:text-amber-600 transition">← Storage</a>
+          <a href="log.html" class="text-slate-500 hover:text-amber-600 transition">Next: Log →</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script src="assets/sidebar.js"></script>
+</body>
+</html>

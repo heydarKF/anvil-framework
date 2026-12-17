@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Anvil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center">
+
+    <div class="max-w-3xl mx-auto px-6 text-center">
+        <!-- Logo -->
+        <div class="mb-8 flex justify-center">
+            <div class="w-20 h-20 bg-indigo-500 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Title -->
+        <h1 class="text-5xl font-extrabold mb-4 tracking-tight">Anvil <span class="text-indigo-400">Framework</span></h1>
+        <p class="text-xl text-slate-400 mb-10">
+            A lightweight, blazing fast PHP framework. <br>
+            Zero dependencies (except Twig). 850+ tests passed.
+        </p>
+
+        <!-- Links -->
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="https://github.com/your-username/anvil" target="_blank" class="px-6 py-3 bg-white text-slate-900 font-semibold rounded-xl hover:bg-slate-200 transition">
+                GitHub Repository
+            </a>
+            <a href="#" class="px-6 py-3 bg-slate-800 text-white font-semibold rounded-xl border border-slate-700 hover:bg-slate-700 transition">
+                Documentation
+            </a>
+        </div>
+
+        <div class="mt-16 text-sm text-slate-500">
+            PHP {{ php_version }} | Server: {{ server_software }}
+        </div>
+    </div>
+
+</body>
+</html>

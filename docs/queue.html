@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Queue — Anvil Documentation</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/ini.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Vazirmatn', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+    colors: { brand: { 50:'#fffbeb',100:'#fef3c7',500:'#f59e0b',600:'#d97706',700:'#b45309',900:'#78350f' } }
+  } }
+}
+</script>
+
+<style>
+  body { font-family: 'Vazirmatn', sans-serif; -webkit-font-smoothing: antialiased; }
+  pre code.hljs { direction: ltr; text-align: left; border-radius: .75rem; font-size: .82rem; line-height: 1.7; padding: 1.15rem 1.25rem; font-family: 'JetBrains Mono', ui-monospace, monospace; background: #0f172a !important; }
+  code:not(pre code) { direction: ltr; display: inline-block; padding: .08rem .45rem; border-radius: .35rem; background: #fffbeb; color: #b45309; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .82em; font-weight: 500; border: 1px solid #fef3c7; }
+  .code-block { position: relative; }
+  .copy-btn { position: absolute; top: .55rem; right: .55rem; background: rgba(255,255,255,.06); color: #94a3b8; border: 1px solid rgba(255,255,255,.08); padding: .22rem .55rem; border-radius: .4rem; font-size: .68rem; cursor: pointer; transition: all .15s; font-family: 'Vazirmatn', sans-serif; }
+  .copy-btn:hover { background: rgba(255,255,255,.12); color: #e2e8f0; }
+  .copy-btn.copied { background: #10b981; color: #fff; border-color: #10b981; }
+  .nav-link { transition: all .12s; position: relative; padding: .4rem .75rem; border-radius: .5rem; display: block; font-size: .875rem; color: #475569; }
+  .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+  .nav-link.active { background: #fffbeb; color: #b45309; font-weight: 600; }
+  .nav-link.active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: #f59e0b; border-radius: 3px; }
+  .nav-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 5rem; }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: .375rem; font-size: .72rem; font-weight: 600; letter-spacing: .01em; }
+  .badge-amber   { background: #fef3c7; color: #78350f; }
+  .badge-blue    { background: #dbeafe; color: #1e40af; }
+  .badge-emerald { background: #d1fae5; color: #065f46; }
+  .badge-slate   { background: #f1f5f9; color: #334155; }
+  .method { padding: 1rem; border-radius: .65rem; border: 1px solid #e2e8f0; background: #fff; transition: all .15s; }
+  .method:hover { border-color: #fde68a; }
+  .method-sig { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: #b45309; font-weight: 600; direction: ltr; display: block; margin-bottom: .35rem; }
+  .method-desc { font-size: .85rem; color: #64748b; line-height: 1.6; }
+  .method-returns { font-size: .75rem; color: #64748b; margin-top: .35rem; display: inline-block; padding: .1rem .4rem; border-radius: .3rem; background: #f8fafc; border: 1px solid #e2e8f0; }
+  .callout { padding: 1rem 1.15rem; border-radius: .65rem; border-left: 3px solid; font-size: .875rem; line-height: 1.7; }
+  .callout-info   { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+  .callout-tip    { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+  .callout-warn   { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .callout-danger { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .callout-title { font-weight: 700; margin-bottom: .3rem; }
+  .file-path { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: #64748b; padding: .2rem .5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .35rem; display: inline-block; direction: ltr; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  .flow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; direction: ltr; }
+  .flow-box { padding: .6rem 1rem; border-radius: .5rem; background: white; border: 1px solid #e2e8f0; font-size: .8rem; font-weight: 600; color: #334155; }
+  .flow-box.active { background: #84cc16; color: white; border-color: #84cc16; }
+  .flow-arrow { color: #94a3b8; font-size: 1.2rem; }
+  .terminal { direction: ltr; text-align: left; background: #0f172a; border-radius: .75rem; padding: 1rem 1.25rem; font-family: 'JetBrains Mono', monospace; font-size: .82rem; line-height: 1.8; color: #e2e8f0; }
+  .terminal .prompt { color: #22d3ee; }
+  .terminal .ok { color: #4ade80; }
+  .terminal .err { color: #f87171; }
+</style>
+</head>
+
+<body class="bg-white text-slate-800" x-data="{ mobileMenu: false }">
+
+<!-- HEADER -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-lg border-b border-slate-200">
+  <div class="max-w-screen-2xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button @click="mobileMenu = !mobileMenu" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-xs font-bold shrink-0">A</div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 text-sm leading-tight truncate">Anvil</div>
+          <div class="text-[10px] text-amber-600 leading-tight font-medium">Documentation</div>
+        </div>
+      </a>
+      <span class="hidden sm:inline-flex badge badge-slate">v1.0.0</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="https://github.com/your-username/anvil" target="_blank" rel="noopener"
+         class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.1.79-.25.79-.55v-2c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.9-.39 2.88-.39.98 0 1.96.13 2.88.39 2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.77 1.06.77 2.14v3.17c0 .31.21.66.8.55C20.21 21.42 23.5 17.1 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="index.html#install" class="px-3.5 py-1.5 text-sm rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium">Install</a>
+    </div>
+  </div>
+</header>
+
+<div class="pt-14 max-w-screen-2xl mx-auto flex">
+
+  <!-- SIDEBAR -->
+  <aside class="fixed lg:sticky top-14 inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 overflow-y-auto h-[calc(100vh-3.5rem)] transform transition-transform lg:translate-x-0 shrink-0"
+    :class="mobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+    <nav class="p-4 space-y-0.5">
+      <div class="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overview</div>
+      <a href="index.html" class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Home</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Core</div>
+      <a href="kernel.html"   class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Kernel</a>
+      <a href="database.html" class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Database</a>
+      <a href="model.html"    class="nav-link"><span class="nav-dot" style="background:#8b5cf6"></span>Model</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">HTTP</div>
+      <a href="http.html"      class="nav-link"><span class="nav-dot" style="background:#10b981"></span>HTTP</a>
+      <a href="auth.html"      class="nav-link"><span class="nav-dot" style="background:#f43f5e"></span>Auth</a>
+      <a href="validator.html" class="nav-link"><span class="nav-dot" style="background:#14b8a6"></span>Validator</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Features</div>
+      <a href="cache.html"   class="nav-link"><span class="nav-dot" style="background:#d946ef"></span>Cache</a>
+      <a href="queue.html"   class="nav-link"><span class="nav-dot" style="background:#84cc16"></span>Queue</a>
+      <a href="storage.html" class="nav-link"><span class="nav-dot" style="background:#f97316"></span>Storage</a>
+      <a href="view.html"    class="nav-link"><span class="nav-dot" style="background:#06b6d4"></span>View</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tooling</div>
+      <a href="log.html"     class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Log</a>
+      <a href="console.html" class="nav-link"><span class="nav-dot" style="background:#64748b"></span>Console</a>
+    </nav>
+  </aside>
+
+  <div x-show="mobileMenu" @click="mobileMenu=false" x-transition.opacity class="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-10 max-w-3xl">
+
+    <!-- INTRO -->
+    <section id="intro" class="mb-16">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="badge badge-amber">Stable</span>
+        <span class="badge badge-blue">PHP 8.2+</span>
+        <span class="badge badge-emerald">Zero Dependencies</span>
+        <span class="badge badge-slate">Multi-Driver</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-5 leading-tight">
+        Background job queue
+      </h1>
+
+      <p class="text-lg text-slate-600 leading-8 mb-8">
+        A lightweight queue system for processing heavy jobs in the background. Supports multi-driver operation,
+        priorities, retries, delayed jobs, and failed job management. Ideal for sending emails, generating
+        AI content, running heavy reports, or anything the user shouldn't wait for.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mb-10">
+        <a href="#installation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium text-sm">
+          Get Started
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#api" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-700 transition font-medium text-sm">
+          API Reference
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">📁</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">File</div>
+          <div class="text-xs text-slate-500 leading-5">Files + atomic rename</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🗄️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Database</div>
+          <div class="text-xs text-slate-500 leading-5">jobs table + UPDATE LIMIT</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">⚡</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Array</div>
+          <div class="text-xs text-slate-500 leading-5">In-memory (testing)</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">⚙️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Worker</div>
+          <div class="text-xs text-slate-500 leading-5">Daemon or once</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="installation" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Installation</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Queue builds on the Kernel (Container + Config) and Database modules.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Directory Structure</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">your-project/
+├── Core/
+│   └── Queue/
+│       ├── QueueInterface.php
+│       ├── QueueManager.php
+│       ├── Job.php
+│       ├── Worker.php
+│       ├── FailedJobRepository.php
+│       └── Drivers/
+│           ├── FileDriver.php
+│           ├── DatabaseDriver.php
+│           └── ArrayDriver.php
+├── Config/
+│   └── queue.php
+└── Storage/
+    └── queue/              ← FileDriver stores jobs here</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Database Tables (DatabaseDriver only)</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$s->create('jobs', function (Blueprint $t) {
+    $t->string('id', 32)->primary();
+    $t->string('queue', 50)->default('default');
+    $t->longText('payload');
+    $t->integer('attempts')->default(0);
+    $t->integer('max_attempts')->default(3);
+    $t->integer('backoff')->default(5);
+    $t->integer('timeout')->default(60);
+    $t->integer('available_at');
+    $t->integer('created_at');
+    $t->integer('reserved_at')->default(0);
+
+    $t->index(['queue', 'reserved_at', 'available_at']);
+});
+
+$s->create('failed_jobs', function (Blueprint $t) {
+    $t->string('id', 32)->primary();
+    $t->string('queue', 50);
+    $t->longText('payload');
+    $t->longText('exception');
+    $t->timestamp('failed_at')->default('CURRENT_TIMESTAMP');
+
+    $t->index('queue');
+    $t->index('failed_at');
+});</code></pre>
+      </div>
+
+      <div class="callout callout-info mt-4">
+        <div class="callout-title">📘 The reserved_at Column</div>
+        <code>0</code> means the job is available. When a worker picks it up, it sets it to the current timestamp.
+        This prevents two workers from taking the same job.
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Quick Start</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Get a job up and running in 3 steps.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">1. Configuration</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Config/queue.php
+return [
+    'default'      => $_ENV['QUEUE_DRIVER'] ?? 'file',
+    'failed_table' => 'failed_jobs',
+
+    'stores' => [
+        'file' => [
+            'driver' => 'file',
+            'path'   => dirname(__DIR__) . '/Storage/queue',
+            'prefix' => 'queue_',
+        ],
+
+        'database' => [
+            'driver' => 'database',
+            'table'  => 'jobs',
+        ],
+
+        'array' => [
+            'driver' => 'array',
+        ],
+    ],
+
+    'worker_queues' => ['high', 'default', 'low'],
+];</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">2. Create a Job</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">&lt;?php
+declare(strict_types=1);
+
+namespace App\Jobs;
+
+use Core\Queue\Job;
+
+class SendWelcomeEmail extends Job
+{
+    public int $tries  = 5;
+    public int $backoff = 10;
+    public ?string $queue = 'high';
+
+    public function __construct(
+        public readonly int $userId,
+        public readonly string $email,
+    ) {}
+
+    public function handle(): void
+    {
+        $mailer = app()->make(\App\Services\Mailer::class);
+        $mailer->send($this->email, 'Welcome');
+    }
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">3. Dispatch and Run</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// In a controller — immediate, no waiting
+$app->queue()->push(new SendWelcomeEmail(
+    userId: $user->id,
+    email:  $user->email,
+));
+
+return $this->success(null, 'Email queued');
+
+// In CLI — Worker
+$worker = $app->queue()->worker();
+$worker->work(maxJobs: 0);   // unlimited</code></pre>
+      </div>
+    </section>
+
+    <!-- FLOW -->
+    <section id="flow" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Workflow</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        From the moment a job is pushed to completion of processing:
+      </p>
+
+      <div class="space-y-4 mb-8">
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-lime-100 text-lime-700 flex items-center justify-center font-bold shrink-0">1</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Push</div>
+            <div class="text-sm text-slate-600">The job is serialized and stored in the driver (file/db).</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-lime-100 text-lime-700 flex items-center justify-center font-bold shrink-0">2</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Worker Pop</div>
+            <div class="text-sm text-slate-600">The worker picks the first available job in priority order (atomically).</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-lime-100 text-lime-700 flex items-center justify-center font-bold shrink-0">3</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Execute handle()</div>
+            <div class="text-sm text-slate-600">The <code>handle()</code> method is invoked.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-lime-100 text-lime-700 flex items-center justify-center font-bold shrink-0">4</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Success?</div>
+            <div class="text-sm text-slate-600">
+              <b>Yes:</b> the job is deleted.<br>
+              <b>No:</b> retry or move to failed_jobs.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-xl bg-slate-900 overflow-x-auto">
+        <div class="flow text-slate-100">
+          <div class="flow-box">push()</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Driver</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Worker pop</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box active">handle()</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Success</div>
+          <span class="flow-arrow">/</span>
+          <div class="flow-box">Retry</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">failed_jobs</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANAGER -->
+    <section id="manager" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Manager</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">QueueManager</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Queue/QueueManager.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        The main orchestrator. Builds drivers via lazy loading and exposes shortcut methods.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">__construct(array $config, Database $db)</span></div>
+        <div class="method"><span class="method-sig">driver(?string $name = null): QueueInterface</span><div class="method-desc">Get a specific driver or the default.</div></div>
+        <div class="method"><span class="method-sig">push(Job $job, ?string $queue = null, int $delay = 0): string</span><div class="method-desc">Push a job. Returns its ID (32-char hex).</div></div>
+        <div class="method"><span class="method-sig">later(int $delay, Job $job, ?string $queue = null): string</span><div class="method-desc">Alias of push with delay.</div></div>
+        <div class="method"><span class="method-sig">size(string $queue = 'default'): int</span></div>
+        <div class="method"><span class="method-sig">clear(string $queue = 'default'): bool</span></div>
+        <div class="method"><span class="method-sig">failed(): FailedJobRepository</span></div>
+        <div class="method"><span class="method-sig">worker(array $queues = ['high','default','low']): Worker</span></div>
+      </div>
+    </section>
+
+    <!-- JOB -->
+    <section id="job" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Job</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Creating Jobs</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Queue/Job.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        A job is a class extending <code>Job</code> that implements <code>handle()</code>.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">&lt;?php
+declare(strict_types=1);
+
+namespace App\Jobs;
+
+use Core\Queue\Job;
+
+class GenerateAiProject extends Job
+{
+    public int $tries   = 3;
+    public int $timeout = 300;    // 5 minutes
+    public int $backoff = 30;
+    public ?string $queue = 'default';
+
+    public function __construct(
+        public readonly int $projectId,
+        public readonly string $prompt,
+    ) {}
+
+    public function handle(): void
+    {
+        $ai = app()->make(\App\Services\AiService::class);
+
+        $manifest = $ai->generateManifest($this->prompt);
+
+        \App\Models\Project::find($this->projectId)->update([
+            'manifest' => json_encode($manifest),
+            'status'   => 'ready',
+        ]);
+    }
+}</code></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Note</div>
+        A job must be <b>serializable</b>. Only public readonly or scalar properties.
+        Closures and anonymous classes are not supported.
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3 mt-6">Job Properties</h3>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-2 text-left">Property</th>
+              <th class="px-3 py-2 text-left">Default</th>
+              <th class="px-3 py-2 text-left">Description</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2 font-mono">$tries</td><td class="px-3 py-2 font-mono">3</td><td class="px-3 py-2">Max attempts</td></tr>
+            <tr><td class="px-3 py-2 font-mono">$timeout</td><td class="px-3 py-2 font-mono">60</td><td class="px-3 py-2">Seconds before timeout</td></tr>
+            <tr><td class="px-3 py-2 font-mono">$backoff</td><td class="px-3 py-2 font-mono">5</td><td class="px-3 py-2">Base retry delay (seconds)</td></tr>
+            <tr><td class="px-3 py-2 font-mono">$queue</td><td class="px-3 py-2 font-mono">null</td><td class="px-3 py-2">Queue name (null = default)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Overridable retryDelay</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class MyJob extends Job
+{
+    public function retryDelay(int $attempt): int
+    {
+        // Exponential backoff: 10, 40, 90, 160
+        return 10 * $attempt * $attempt;
+    }
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3 mt-6">failed() Method</h3>
+      <p class="text-sm text-slate-600 mb-3">When a job fails after all retries, <code>failed()</code> is called.</p>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class SendEmail extends Job
+{
+    public function handle(): void { /* ... */ }
+
+    public function failed(\Throwable $e): void
+    {
+        error_log("Email to {$this->email} failed: {$e->getMessage()}");
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- WORKER -->
+    <section id="worker" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Worker</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Worker</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Queue/Worker.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        The worker processes the queue. It can run as a permanent daemon or process one or more jobs per tick.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method">
+          <span class="method-sig">work(int $maxJobs = 0, bool $once = false, int $sleep = 1): array</span>
+          <div class="method-desc">
+            <b>$maxJobs:</b> max jobs before exiting (0 = unlimited)<br>
+            <b>$once:</b> process just one job<br>
+            <b>$sleep:</b> seconds to sleep when the queue is empty<br>
+            Returns: <code>['processed' =&gt; int, 'failed' =&gt; int]</code>
+          </div>
+        </div>
+        <div class="method"><span class="method-sig">process(array $payload): bool</span></div>
+        <div class="method"><span class="method-sig">stop(): void</span><div class="method-desc">Stop the loop (graceful shutdown).</div></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Run Modes</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$worker = $app->queue()->worker();
+
+// ─── One job and return ───
+$worker->work(once: true);
+
+// ─── Max 50 jobs and return ───
+$worker->work(maxJobs: 50);
+
+// ─── Unlimited (daemon) ───
+$worker->work(maxJobs: 0);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Worker File (bin/queue-worker.php)</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">#!/usr/bin/env php
+&lt;?php
+declare(strict_types=1);
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Core\Application;
+
+$app = Application::boot(dirname(__DIR__));
+
+$maxJobs = 0;
+foreach ($argv as $arg) {
+    if (str_starts_with($arg, '--max-jobs=')) {
+        $maxJobs = (int) substr($arg, 11);
+    }
+}
+
+$queues = $app->config()->get('queue.worker_queues', ['high', 'default', 'low']);
+$worker = $app->queue()->worker($queues);
+
+$result = $worker->work(maxJobs: $maxJobs);
+
+echo "Processed: {$result['processed']}, Failed: {$result['failed']}\n";</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3 mt-6">Supervisor (production)</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-ini">[program:anvil-worker]
+command=php /path/to/bin/queue-worker.php
+process_name=%(program_name)s_%(process_num)02d
+numprocs=2
+autostart=true
+autorestart=true
+user=www-data
+redirect_stderr=true
+stdout_logfile=/var/log/anvil-worker.log</code></pre>
+      </div>
+
+      <div class="callout callout-warn mt-4">
+        <div class="callout-title">⚠️ Cron vs Supervisor</div>
+        <b>Cron:</b> <code>* * * * * php bin/queue-worker.php --max-jobs=60</code> — simple, good for small projects.<br>
+        <b>Supervisor:</b> powerful, auto-restart, production-ready.
+      </div>
+    </section>
+
+    <!-- DRIVERS -->
+    <section id="drivers" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Drivers</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">FileDriver</h3>
+      <p class="text-sm text-slate-500 font-mono mb-3">Core/Queue/Drivers/FileDriver.php</p>
+      <p class="text-slate-600 leading-7 mb-4">Each job is stored in its own file. The default.</p>
+      <div class="space-y-3 mb-6">
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">Atomic Reserve</div>
+          <div class="method-desc">On pop, the file is renamed to <code>.reserved.PID</code>.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">recoverStale()</div>
+          <div class="method-desc">If a worker dies, reserved jobs are returned to the queue after a while.</div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">DatabaseDriver</h3>
+      <p class="text-sm text-slate-500 font-mono mb-3">Core/Queue/Drivers/DatabaseDriver.php</p>
+      <p class="text-slate-600 leading-7 mb-4">Stores jobs in the <code>jobs</code> table. Ideal for multi-server setups.</p>
+      <div class="code-block mb-4">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-sql">UPDATE jobs
+SET reserved_at = ?, attempts = attempts + 1
+WHERE queue = ?
+  AND reserved_at = 0
+  AND available_at <= ?
+ORDER BY available_at ASC, created_at ASC
+LIMIT 1</code></pre>
+      </div>
+      <div class="callout callout-info">
+        <div class="callout-title">📘 Why is this atomic?</div>
+        MySQL/MariaDB take a row lock on <code>UPDATE ... LIMIT 1</code>. Two parallel workers can't grab the same job.
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3 mt-6">ArrayDriver</h3>
+      <p class="text-sm text-slate-500 font-mono mb-3">Core/Queue/Drivers/ArrayDriver.php</p>
+      <p class="text-slate-600 leading-7 mb-4">In-memory. Only lives for a single request.</p>
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Best for</div>
+        <b>Testing</b> — no I/O, fast. A mock for unit tests.
+      </div>
+    </section>
+
+    <!-- PRIORITY -->
+    <section id="priority" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Priority</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Priority</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Priority is implemented via <b>multiple queues</b>, not a priority field. The worker reads the queues in order.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$worker = $app->queue()->worker(
+    queues: ['high', 'default', 'low']
+);
+
+// Urgent job
+$app->queue()->push(new SendOtp($phone), 'high');
+
+// Regular job
+$app->queue()->push(new SendNewsletter(), 'default');
+
+// Heavy job
+$app->queue()->push(new GenerateReport(), 'low');</code></pre>
+      </div>
+    </section>
+
+    <!-- DELAY / RETRY -->
+    <section id="retry" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Delay & Retry</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Delayed Jobs & Retry</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Delayed Jobs</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// 1 hour later
+$app->queue()->push(new SendReminder(), 'default', 3600);
+
+// Or using later
+$app->queue()->later(3600, new SendReminder(), 'default');
+
+// 5 minutes later
+$app->queue()->push(new CleanupTemp(), 'default', 300);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Retry Logic</h3>
+      <p class="text-sm text-slate-600 mb-3">Every time <code>handle()</code> throws, the job is retried with a backoff.</p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Linear backoff (default)
+// backoff = 5
+// attempt 1 → delay = 5 * 1 = 5s
+// attempt 2 → delay = 5 * 2 = 10s
+// attempt 3 → delay = 5 * 3 = 15s
+
+// Exponential backoff (custom)
+class RetryWithBackoff extends Job
+{
+    public function retryDelay(int $attempt): int
+    {
+        return 10 * $attempt * $attempt;   // 10, 40, 90, 160...
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- FAILED JOBS -->
+    <section id="failed" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Failed</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Failed Jobs</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Queue/FailedJobRepository.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        Jobs that failed after all retries are stored in the <code>failed_jobs</code> table.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">all(int $limit = 50): array</span></div>
+        <div class="method"><span class="method-sig">find(string $id): ?array</span></div>
+        <div class="method"><span class="method-sig">forget(string $id): bool</span></div>
+        <div class="method"><span class="method-sig">flush(): int</span></div>
+        <div class="method"><span class="method-sig">count(): int</span></div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$failed = $app->queue()->failed();
+
+// List
+foreach ($failed->all() as $row) {
+    echo "{$row['id']}: {$row['exception']}\n";
+}
+
+// Clear one
+$failed->forget($id);
+
+// Clear all (after inspection)
+$failed->flush();</code></pre>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">API Reference</h2>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">QueueManager</h3>
+          <span class="file-path">Core/Queue/QueueManager.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">__construct(array $config, Database $db)</span></div>
+          <div class="method"><span class="method-sig">driver(?string $name = null): QueueInterface</span></div>
+          <div class="method"><span class="method-sig">push(Job $job, ?string $queue = null, int $delay = 0): string</span></div>
+          <div class="method"><span class="method-sig">later(int $delay, Job $job, ?string $queue = null): string</span></div>
+          <div class="method"><span class="method-sig">size() / clear() / failed() / worker()</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Job</h3>
+          <span class="file-path">Core/Queue/Job.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">abstract handle(): void</span></div>
+          <div class="method"><span class="method-sig">failed(\Throwable $e): void</span></div>
+          <div class="method"><span class="method-sig">retryDelay(int $attempt): int</span></div>
+          <div class="method"><span class="method-sig">toPayload(): string / static fromPayload(string $payload): static</span></div>
+          <div class="method"><span class="method-sig">Properties: $tries, $timeout, $backoff, $queue</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Worker</h3>
+          <span class="file-path">Core/Queue/Worker.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">work(int $maxJobs = 0, bool $once = false, int $sleep = 1): array</span></div>
+          <div class="method"><span class="method-sig">process(array $payload): bool</span></div>
+          <div class="method"><span class="method-sig">stop(): void</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">FailedJobRepository</h3>
+          <span class="file-path">Core/Queue/FailedJobRepository.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">all(int $limit = 50): array</span></div>
+          <div class="method"><span class="method-sig">find() / forget() / flush() / count()</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="recipes" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Recipes</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">📧 Background Email</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class SendEmail extends Job
+{
+    public int $tries  = 3;
+    public int $backoff = 30;
+    public ?string $queue = 'high';
+
+    public function __construct(
+        public readonly string $to,
+        public readonly string $subject,
+        public readonly string $body,
+    ) {}
+
+    public function handle(): void
+    {
+        app()->make(Mailer::class)->send($this->to, $this->subject, $this->body);
+    }
+}
+
+// In a controller
+$app->queue()->push(new SendEmail(
+    to: $user->email,
+    subject: 'Welcome',
+    body: 'Hello...',
+));</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🤖 Background AI Generation</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class GenerateAiProject extends Job
+{
+    public int $tries   = 2;
+    public int $timeout = 300;
+    public int $backoff = 60;
+
+    public function __construct(
+        public readonly int $projectId,
+        public readonly string $prompt,
+    ) {}
+
+    public function handle(): void
+    {
+        $ai = app()->make(AiService::class);
+
+        try {
+            $manifest = $ai->generateManifest($this->prompt);
+            Project::find($this->projectId)->update([
+                'manifest' => json_encode($manifest),
+                'status'   => 'ready',
+            ]);
+        } catch (\Throwable $e) {
+            Project::find($this->projectId)->update(['status' => 'failed']);
+            throw $e;
+        }
+    }
+
+    public function failed(\Throwable $e): void
+    {
+        Project::find($this->projectId)->update(['status' => 'failed']);
+    }
+}
+
+// In a controller — instant response
+$project = Project::create([...]);
+$app->queue()->push(new GenerateAiProject($project->id, $prompt));
+
+return $this->success(['id' => $project->id], 'Queued for processing');</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🧹 Cleanup Cron</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Cron every day
+$failed = $app->queue()->failed();
+
+// Purge records older than 30 days
+foreach ($failed->all(limit: 1000) as $row) {
+    if (strtotime($row['failed_at']) < time() - 30 * 86400) {
+        $failed->forget($row['id']);
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">FAQ</h2>
+
+      <div class="space-y-4">
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What's the difference between priority and multiple queues?</div>
+          <div class="method-desc">
+            Instead of a numeric <code>priority</code> field, we use multiple queues
+            (<code>high</code>, <code>default</code>, <code>low</code>). The worker reads them in order.
+            Advantage: simpler polling, no extra ORDER BY.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I run a job at a specific time?</div>
+          <div class="method-desc">
+            Using a <code>delay</code> in seconds:
+            <div class="code-block mt-2">
+              <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$app->queue()->push(new SendReminder(), 'default', 3600);
+$app->queue()->later(86400, new DailyReport());</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What if a worker dies?</div>
+          <div class="method-desc">
+            <code>recoverStale()</code> reclaims old reserved jobs. In DatabaseDriver, it reclaims any job whose <code>reserved_at</code> is stale.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Can a job dispatch another job?</div>
+          <div class="method-desc">
+            Yes. Inside <code>handle()</code>:
+            <div class="code-block mt-2">
+              <button class="copy-btn">Copy</button>
+<pre><code class="language-php">public function handle(): void
+{
+    doSomething();
+    app()->queue()->push(new NextJob($this->id), 'default', 60);
+}</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I run multiple workers in production?</div>
+          <div class="method-desc">
+            Use Supervisor or systemd to launch multiple processes. Since pop is atomic, there's no conflict.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Can I add Redis or SQS?</div>
+          <div class="method-desc">
+            Yes. Just implement <code>QueueInterface</code> and add it to the match in <code>QueueManager::createDriver()</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-8 pb-16 border-t border-slate-200">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="text-sm text-slate-500">
+          <div class="font-semibold text-slate-700 mb-0.5">Queue · Anvil v1.0.0</div>
+          <div>© 2026 · MIT License</div>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="cache.html" class="text-slate-500 hover:text-amber-600 transition">← Cache</a>
+          <a href="storage.html" class="text-slate-500 hover:text-amber-600 transition">Next: Storage →</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script src="assets/sidebar.js"></script>
+</body>
+</html>

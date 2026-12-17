@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    name: Tests (PHP ${{ matrix.php-version }}, ${{ matrix.db }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.2', '8.3', '8.4']
+        db: ['mysql', 'pgsql']
+        include:
+          - php-version: '8.2'
+            db: 'mysql'
+            php-ini: 'memory_limit=512M'
+          - php-version: '8.3'
+            db: 'mysql'
+            php-ini: 'memory_limit=512M'
+          - php-version: '8.4'
+            db: 'mysql'
+            php-ini: 'memory_limit=512M'
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: anvil_test
+          MYSQL_USER: test
+          MYSQL_PASSWORD: test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=3
+      pgsql:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: anvil_test
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          ini-values: ${{ matrix.php-ini }}
+          extensions: mbstring, pdo, pdo_mysql, pdo_pgsql, openssl, json, gd
+          coverage: none
+
+      - name: Cache Composer packages
+        id: composer-cache
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: ${{ runner.os }}-php-${{ matrix.php-version }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php-${{ matrix.php-version }}-composer-
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction --optimize-autoloader
+
+      - name: Create .env file
+        run: |
+          cp .env.example .env
+          if [ "${{ matrix.db }}" = "mysql" ]; then
+            sed -i 's/DB_NAME=anvil/DB_NAME=anvil_test/' .env
+            sed -i 's/DB_USER=root/DB_USER=test/' .env
+            sed -i 's/DB_PASSWORD=root/DB_PASSWORD=test/' .env
+          else
+            sed -i 's/DB_DRIVER=mysql/DB_DRIVER=pgsql/' .env
+            sed -i 's/DB_NAME=anvil/DB_NAME=anvil_test/' .env
+            sed -i 's/DB_USER=root/DB_USER=test/' .env
+            sed -i 's/DB_PASSWORD=root/DB_PASSWORD=test/' .env
+            sed -i 's/DB_PORT=3306/DB_PORT=5432/' .env
+          fi
+
+      - name: Run database migrations
+        run: php bin/console migrate run
+
+      - name: Run test suite
+        run: php tests/run-all.php
+
+      - name: Check code style
+        if: matrix.php-version == '8.3' && matrix.db == 'mysql'
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+      - name: Static analysis
+        if: matrix.php-version == '8.3' && matrix.db == 'mysql'
+        run: vendor/bin/phpstan analyse --memory-limit=512M
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring
+          coverage: none
+      - name: Install PHP CS Fixer
+        run: composer require --dev friendsofphp/php-cs-fixer --no-interaction
+      - name: Check code style
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+  static-analysis:
+    name: Static Analysis (PHPStan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring
+          coverage: none
+      - name: Install PHPStan
+        run: composer require --dev phpstan/phpstan --no-interaction
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --memory-limit=512M

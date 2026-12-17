@@ -1,0 +1,21 @@
+includes:
+    - vendor/phpstan/phpstan/phpstan.neon.dist
+
+parameters:
+    level: 5
+    paths:
+        - Core
+        - App
+        - Config
+        - database/migrations
+        - tests
+    excludePaths:
+        - vendor
+        - Storage
+        - public
+        - docs
+        - database/migrations/*.php
+    ignoreErrors:
+        - '#PHPDoc tag @method is not supported#'
+    checkMissingIterableValueType: false
+    treatPhpDocTypesAsCertain: true

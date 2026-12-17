@@ -1,0 +1,47 @@
+# Dependencies
+/vendor/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Storage
+/Storage/logs/*
+/Storage/cache/data/*
+/Storage/cache/views/*
+/Storage/cache/locks/*
+/Storage/uploads/*
+!/Storage/logs/.gitkeep
+!/Storage/cache/.gitkeep
+!/Storage/uploads/.gitkeep
+
+# Public storage link
+/public/storage
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Testing
+.phpunit.result.cache
+coverage/
+
+# PHPStan
+.phpstan.cache/
+
+# PHP CS Fixer
+.php-cs-fixer.cache
+
+# Composer
+composer.phar

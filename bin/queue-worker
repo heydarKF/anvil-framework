@@ -1,0 +1,17 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') exit('CLI only');
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Core\Application;
+use Core\Console\ConsoleApplication;
+
+$app = Application::boot(dirname(__DIR__));
+$console = new ConsoleApplication($app);
+
+array_splice($argv, 1, 0, ['queue:work']);
+
+exit($console->run($argv));

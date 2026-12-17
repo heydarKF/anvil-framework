@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log — Anvil Documentation</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Vazirmatn', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+    colors: { brand: { 50:'#fffbeb',100:'#fef3c7',500:'#f59e0b',600:'#d97706',700:'#b45309',900:'#78350f' } }
+  } }
+}
+</script>
+
+<style>
+  body { font-family: 'Vazirmatn', sans-serif; -webkit-font-smoothing: antialiased; }
+  pre code.hljs { direction: ltr; text-align: left; border-radius: .75rem; font-size: .82rem; line-height: 1.7; padding: 1.15rem 1.25rem; font-family: 'JetBrains Mono', ui-monospace, monospace; background: #0f172a !important; }
+  code:not(pre code) { direction: ltr; display: inline-block; padding: .08rem .45rem; border-radius: .35rem; background: #fffbeb; color: #b45309; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .82em; font-weight: 500; border: 1px solid #fef3c7; }
+  .code-block { position: relative; }
+  .copy-btn { position: absolute; top: .55rem; right: .55rem; background: rgba(255,255,255,.06); color: #94a3b8; border: 1px solid rgba(255,255,255,.08); padding: .22rem .55rem; border-radius: .4rem; font-size: .68rem; cursor: pointer; transition: all .15s; font-family: 'Vazirmatn', sans-serif; }
+  .copy-btn:hover { background: rgba(255,255,255,.12); color: #e2e8f0; }
+  .copy-btn.copied { background: #10b981; color: #fff; border-color: #10b981; }
+  .nav-link { transition: all .12s; position: relative; padding: .4rem .75rem; border-radius: .5rem; display: block; font-size: .875rem; color: #475569; }
+  .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+  .nav-link.active { background: #fffbeb; color: #b45309; font-weight: 600; }
+  .nav-link.active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: #f59e0b; border-radius: 3px; }
+  .nav-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 5rem; }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: .375rem; font-size: .72rem; font-weight: 600; letter-spacing: .01em; }
+  .badge-amber   { background: #fef3c7; color: #78350f; }
+  .badge-blue    { background: #dbeafe; color: #1e40af; }
+  .badge-emerald { background: #d1fae5; color: #065f46; }
+  .badge-slate   { background: #f1f5f9; color: #334155; }
+  .method { padding: 1rem; border-radius: .65rem; border: 1px solid #e2e8f0; background: #fff; transition: all .15s; }
+  .method:hover { border-color: #fde68a; }
+  .method-sig { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: #b45309; font-weight: 600; direction: ltr; display: block; margin-bottom: .35rem; }
+  .method-desc { font-size: .85rem; color: #64748b; line-height: 1.6; }
+  .callout { padding: 1rem 1.15rem; border-radius: .65rem; border-left: 3px solid; font-size: .875rem; line-height: 1.7; }
+  .callout-info   { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+  .callout-tip    { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+  .callout-warn   { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .callout-danger { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .callout-title { font-weight: 700; margin-bottom: .3rem; }
+  .file-path { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: #64748b; padding: .2rem .5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .35rem; display: inline-block; direction: ltr; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  .flow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; direction: ltr; }
+  .flow-box { padding: .6rem 1rem; border-radius: .5rem; background: white; border: 1px solid #e2e8f0; font-size: .8rem; font-weight: 600; color: #334155; }
+  .flow-box.active { background: #6366f1; color: white; border-color: #6366f1; }
+  .flow-arrow { color: #94a3b8; font-size: 1.2rem; }
+</style>
+</head>
+
+<body class="bg-white text-slate-800" x-data="{ mobileMenu: false }">
+
+<!-- HEADER -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-lg border-b border-slate-200">
+  <div class="max-w-screen-2xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button @click="mobileMenu = !mobileMenu" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-xs font-bold shrink-0">A</div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 text-sm leading-tight truncate">Anvil</div>
+          <div class="text-[10px] text-amber-600 leading-tight font-medium">Documentation</div>
+        </div>
+      </a>
+      <span class="hidden sm:inline-flex badge badge-slate">v1.0.0</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="https://github.com/your-username/anvil" target="_blank" rel="noopener"
+         class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.1.79-.25.79-.55v-2c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.9-.39 2.88-.39.98 0 1.96.13 2.88.39 2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.77 1.06.77 2.14v3.17c0 .31.21.66.8.55C20.21 21.42 23.5 17.1 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="index.html#install" class="px-3.5 py-1.5 text-sm rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium">Install</a>
+    </div>
+  </div>
+</header>
+
+<div class="pt-14 max-w-screen-2xl mx-auto flex">
+
+  <!-- SIDEBAR -->
+  <aside class="fixed lg:sticky top-14 inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 overflow-y-auto h-[calc(100vh-3.5rem)] transform transition-transform lg:translate-x-0 shrink-0"
+    :class="mobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+    <nav class="p-4 space-y-0.5">
+      <div class="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overview</div>
+      <a href="index.html" class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Home</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Core</div>
+      <a href="kernel.html"   class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Kernel</a>
+      <a href="database.html" class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Database</a>
+      <a href="model.html"    class="nav-link"><span class="nav-dot" style="background:#8b5cf6"></span>Model</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">HTTP</div>
+      <a href="http.html"      class="nav-link"><span class="nav-dot" style="background:#10b981"></span>HTTP</a>
+      <a href="auth.html"      class="nav-link"><span class="nav-dot" style="background:#f43f5e"></span>Auth</a>
+      <a href="validator.html" class="nav-link"><span class="nav-dot" style="background:#14b8a6"></span>Validator</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Features</div>
+      <a href="cache.html"   class="nav-link"><span class="nav-dot" style="background:#d946ef"></span>Cache</a>
+      <a href="queue.html"   class="nav-link"><span class="nav-dot" style="background:#84cc16"></span>Queue</a>
+      <a href="storage.html" class="nav-link"><span class="nav-dot" style="background:#f97316"></span>Storage</a>
+      <a href="view.html"    class="nav-link"><span class="nav-dot" style="background:#06b6d4"></span>View</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tooling</div>
+      <a href="log.html"     class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Log</a>
+      <a href="console.html" class="nav-link"><span class="nav-dot" style="background:#64748b"></span>Console</a>
+    </nav>
+  </aside>
+
+  <div x-show="mobileMenu" @click="mobileMenu=false" x-transition.opacity class="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-10 max-w-3xl">
+
+    <!-- INTRO -->
+    <section id="intro" class="mb-16">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="badge badge-amber">Stable</span>
+        <span class="badge badge-blue">PHP 8.2+</span>
+        <span class="badge badge-emerald">PSR-3</span>
+        <span class="badge badge-slate">Zero Dependencies</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-5 leading-tight">
+        Logging, errors, and debugging<br>in a single module
+      </h1>
+
+      <p class="text-lg text-slate-600 leading-8 mb-8">
+        A complete PSR-3-based logging system with multi-channel support,
+        an intelligent ErrorHandler that catches every error, structured exceptions,
+        and a DebugBar for development.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mb-10">
+        <a href="#installation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium text-sm">
+          Get Started
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#api" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-700 transition font-medium text-sm">
+          API Reference
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">📝</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Logger</div>
+          <div class="text-xs text-slate-500 leading-5">8 PSR-3 levels + Channels</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🛡️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">ErrorHandler</div>
+          <div class="text-xs text-slate-500 leading-5">error · exception · shutdown</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">⚠️</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Exceptions</div>
+          <div class="text-xs text-slate-500 leading-5">7 structured classes</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🐛</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">DebugBar</div>
+          <div class="text-xs text-slate-500 leading-5">Development only</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="installation" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Installation</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Log builds on the Kernel and is registered automatically by the Application.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">your-project/
+├── Core/
+│   ├── Logging/
+│   │   ├── LogLevel.php
+│   │   ├── LoggerInterface.php
+│   │   ├── Logger.php
+│   │   ├── LogManager.php
+│   │   ├── Formatters/
+│   │   │   ├── FormatterInterface.php
+│   │   │   ├── LineFormatter.php
+│   │   │   └── JsonFormatter.php
+│   │   └── Handlers/
+│   │       ├── HandlerInterface.php
+│   │       ├── AbstractHandler.php
+│   │       ├── SingleFileHandler.php
+│   │       ├── DailyFileHandler.php
+│   │       ├── RotatingFileHandler.php
+│   │       └── NullHandler.php
+│   ├── Errors/
+│   │   ├── ErrorHandler.php
+│   │   └── DebugBar.php
+│   └── Exceptions/
+│       ├── AppException.php
+│       ├── ValidationException.php
+│       ├── NotFoundException.php
+│       ├── UnauthorizedException.php
+│       ├── ForbiddenException.php
+│       ├── DatabaseException.php
+│       └── QueueException.php
+├── Config/
+│   └── logging.php
+└── Storage/
+    └── logs/                    ← logs land here</code></pre>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📘 Requirement</div>
+        The <code>Storage/logs/</code> directory must be writable. Otherwise ErrorHandler can't persist errors.
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Quick Start</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Set up logging in 3 steps.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">1. Configuration</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Config/logging.php
+return [
+    'default' => $_ENV['LOG_CHANNEL'] ?? 'app',
+
+    'channels' => [
+        'app' => [
+            'driver'    => 'daily',
+            'path'      => dirname(__DIR__) . '/Storage/logs',
+            'prefix'    => 'app',
+            'level'     => $_ENV['LOG_LEVEL'] ?? 'debug',
+            'format'    => 'line',
+            'retention' => 14,
+        ],
+
+        'auth' => [
+            'driver'    => 'daily',
+            'path'      => dirname(__DIR__) . '/Storage/logs',
+            'prefix'    => 'auth',
+            'level'     => 'info',
+            'retention' => 30,
+        ],
+
+        'security' => [
+            'driver'    => 'daily',
+            'path'      => dirname(__DIR__) . '/Storage/logs',
+            'prefix'    => 'security',
+            'level'     => 'notice',
+            'format'    => 'json',
+            'retention' => 90,
+        ],
+    ],
+];</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">2. Usage</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$log = $app->log();
+
+// Simple log
+$log->info('User logged in', ['user_id' => 5]);
+
+// On a specific channel
+$log->channel('auth')->info('Login attempt', ['email' => $email]);
+
+// Error
+$log->error('Payment failed', ['order_id' => 42, 'reason' => 'timeout']);</code></pre>
+      </div>
+    </section>
+
+    <!-- FLOW -->
+    <section id="flow" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Workflow</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        From the moment an error occurs to the file being written:
+      </p>
+
+      <div class="space-y-4 mb-8">
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0">1</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">An error occurs</div>
+            <div class="text-sm text-slate-600">A warning, exception, or fatal error.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0">2</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">ErrorHandler catches it</div>
+            <div class="text-sm text-slate-600">
+              Three layers: <code>set_error_handler</code> · <code>set_exception_handler</code> · <code>register_shutdown_function</code>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0">3</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">LogManager is called</div>
+            <div class="text-sm text-slate-600">The error is sent to the <code>app</code> channel.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0">4</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Handler and Formatter</div>
+            <div class="text-sm text-slate-600">The message is formatted (Line/JSON) and written to a file.</div>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start">
+          <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0">5</div>
+          <div class="flex-1 pt-1">
+            <div class="font-bold text-slate-900 mb-1">Shown to the user</div>
+            <div class="text-sm text-slate-600">
+              <b>In debug:</b> full page + DebugBar<br>
+              <b>In production:</b> friendly page, no details
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-xl bg-slate-900 overflow-x-auto">
+        <div class="flow text-slate-100">
+          <div class="flow-box">Throwable</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box active">ErrorHandler</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">LogManager</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">Handler</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box">storage/logs/</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVELS -->
+    <section id="levels" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Logging</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Log Levels</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Logging/LogLevel.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        The 8 standard PSR-3 levels. Each level has a "weight" that determines how important it is.
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-3 text-left">Level</th>
+              <th class="px-3 py-3 text-left">Weight</th>
+              <th class="px-3 py-3 text-left">Use</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2 font-mono text-rose-600 font-bold">emergency</td><td class="px-3 py-2 font-mono">0</td><td class="px-3 py-2">System is completely dead</td></tr>
+            <tr><td class="px-3 py-2 font-mono text-rose-600 font-bold">alert</td><td class="px-3 py-2 font-mono">1</td><td class="px-3 py-2">Requires immediate action</td></tr>
+            <tr><td class="px-3 py-2 font-mono text-rose-500 font-bold">critical</td><td class="px-3 py-2 font-mono">2</td><td class="px-3 py-2">A core component is broken</td></tr>
+            <tr><td class="px-3 py-2 font-mono text-red-500 font-bold">error</td><td class="px-3 py-2 font-mono">3</td><td class="px-3 py-2">Runtime error</td></tr>
+            <tr><td class="px-3 py-2 font-mono text-amber-600 font-bold">warning</td><td class="px-3 py-2 font-mono">4</td><td class="px-3 py-2">Minor problem</td></tr>
+            <tr><td class="px-3 py-2 font-mono text-emerald-600 font-bold">notice</td><td class="px-3 py-2 font-mono">5</td><td class="px-3 py-2">Important but normal event</td></tr>
+            <tr><td class="px-3 py-2 font-mono text-blue-600 font-bold">info</td><td class="px-3 py-2 font-mono">6</td><td class="px-3 py-2">Regular event</td></tr>
+            <tr><td class="px-3 py-2 font-mono text-slate-600 font-bold">debug</td><td class="px-3 py-2 font-mono">7</td><td class="px-3 py-2">For development</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Logging\LogLevel;
+
+// Weights
+LogLevel::weight('emergency');   // 0
+LogLevel::weight('error');       // 3
+LogLevel::weight('debug');       // 7
+
+// Comparison
+LogLevel::isAtLeast('error', 'warning');   // true
+LogLevel::isAtLeast('debug', 'error');     // false</code></pre>
+      </div>
+    </section>
+
+    <!-- LOGGER -->
+    <section id="logger" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Logging</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Logger</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Logging/Logger.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        A Logger manages a single channel. Each channel (app, auth, db) gets its own instance.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">emergency(string|\Stringable $message, array $context = []): void</span></div>
+        <div class="method"><span class="method-sig">alert / critical / error / warning / notice / info / debug(...)</span></div>
+        <div class="method"><span class="method-sig">log(string $level, $message, array $context = []): void</span></div>
+        <div class="method"><span class="method-sig">addHandler(HandlerInterface $handler): static</span></div>
+        <div class="method"><span class="method-sig">getChannel(): string</span></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Automatic Context</h3>
+      <p class="text-sm text-slate-600 mb-3">Every log gets this context automatically:</p>
+      <div class="grid sm:grid-cols-2 gap-3 mb-6">
+        <div class="method"><div class="font-bold text-slate-800 text-sm mb-1">In HTTP</div><div class="method-desc"><code>ip</code>, <code>method</code>, <code>uri</code></div></div>
+        <div class="method"><div class="font-bold text-slate-800 text-sm mb-1">In CLI</div><div class="method-desc"><code>env: "cli"</code></div></div>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 {key} Interpolation</div>
+        If the message contains <code>{key}</code> and <code>key</code> is in the context, it is replaced automatically:
+        <div class="code-block mt-2">
+          <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$logger->info('Hello {name}, order {id}', ['name' => 'Ali', 'id' => 42]);
+// → Hello Ali, order 42</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANAGER -->
+    <section id="manager" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Logging</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">LogManager</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Logging/LogManager.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        A multi-channel manager. With lazy loading, only channels actually used are instantiated.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">channel(?string $name = null): Logger</span><div class="method-desc">Get a specific channel or the default.</div></div>
+        <div class="method"><span class="method-sig">stack(array $channels): Logger</span><div class="method-desc">Combine multiple channels into one logger.</div></div>
+        <div class="method"><span class="method-sig">emergency() / alert() / ... / debug()</span><div class="method-desc">Shortcuts on the default channel.</div></div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$log = $app->log();
+
+// On the default channel (app)
+$log->info('Application started');
+
+// On a specific channel
+$log->channel('auth')->info('User logged in');
+$log->channel('security')->notice('Suspicious activity');
+
+// stack — one message goes to multiple channels
+$log->stack(['app', 'security'])->error('Critical failure');</code></pre>
+      </div>
+    </section>
+
+    <!-- HANDLERS -->
+    <section id="handlers" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Logging</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Handlers</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        A handler is responsible for writing logs to a specific destination.
+      </p>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method">
+          <span class="method-sig">SingleFileHandler</span>
+          <div class="method-desc">All logs append to a single file. Suitable for small projects.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">DailyFileHandler</span>
+          <div class="method-desc">A new file each day: <code>app-2026-09-15.log</code>. Automatic retention.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">RotatingFileHandler</span>
+          <div class="method-desc">Rotation by size (e.g., every 10MB). Keeps the last N files.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">NullHandler</span>
+          <div class="method-desc">Does nothing. For tests and benchmarking.</div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Manual Construction</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Logging\{Logger, LogLevel};
+use Core\Logging\Handlers\DailyFileHandler;
+use Core\Logging\Formatters\JsonFormatter;
+
+$handler = new DailyFileHandler(
+    directory:     '/path/to/logs',
+    prefix:        'custom',
+    minLevel:      LogLevel::WARNING,
+    retentionDays: 30,
+    formatter:     new JsonFormatter(),
+);
+
+$logger = new Logger('custom', [$handler]);
+$logger->warning('Custom channel warning');</code></pre>
+      </div>
+    </section>
+
+    <!-- FORMATTERS -->
+    <section id="formatters" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Logging</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Formatters</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        A formatter determines how a log is written.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">LineFormatter (default)</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">[2026-09-15 14:23:11] auth.INFO: User logged in {"user_id":5,"ip":"1.2.3.4"}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">JsonFormatter</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">{"datetime":"2026-09-15T14:23:11+03:30","channel":"auth","level":"INFO","message":"User logged in","context":{"user_id":5,"ip":"1.2.3.4"}}</code></pre>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📘 Which one for what?</div>
+        <ul class="ml-5 list-disc mt-2 space-y-1">
+          <li><b>app / auth / db / queue</b>: Line — easier to read</li>
+          <li><b>security / ai</b>: JSON — analyzable by tools</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ERROR HANDLER -->
+    <section id="error-handler" class="mb-16 pt-8 border-t border-slate-200">
+      <div class="mb-3"><span class="badge badge-amber">Errors</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">ErrorHandler</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Errors/ErrorHandler.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        Responsible for catching <b>all</b> errors and turning them into logs plus appropriate output.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Three Protective Layers</h3>
+      <div class="space-y-4 mb-6">
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">1. set_error_handler</div>
+          <div class="method-desc">Converts warnings/notices/deprecations into <code>ErrorException</code> so they can be caught like regular exceptions.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">2. set_exception_handler</div>
+          <div class="method-desc">Catches every uncaught exception.</div>
+        </div>
+        <div class="method">
+          <div class="font-bold text-slate-800 text-sm mb-1">3. register_shutdown_function</div>
+          <div class="method-desc">Catches fatal errors and parse errors that the previous layers can't handle.</div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Different Behavior in Debug</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// APP_DEBUG=true
+// → full HTML page with class, message, file:line, and stack trace
+
+// APP_DEBUG=false
+// → simple "Internal Server Error" page with no details
+
+// In both cases, the error is written to storage/logs/app-*.log</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3 mt-6">CLI Output</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">╔══════════════════════════════════════════════════
+║ FATAL: Core\Exceptions\NotFoundException
+║ User not found
+║ /path/to/UserController.php:42
+╚══════════════════════════════════════════════════</code></pre>
+      </div>
+    </section>
+
+    <!-- EXCEPTIONS -->
+    <section id="exceptions" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Errors</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">Exceptions</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Seven exception classes for different scenarios. All extend <code>AppException</code>.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Inheritance Tree</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">RuntimeException
+  └── AppException
+        ├── ValidationException   (422, warning)
+        ├── NotFoundException     (404, warning)
+        ├── UnauthorizedException (401, error)
+        ├── ForbiddenException    (403, error)
+        ├── DatabaseException     (500, critical)
+        └── QueueException        (500, error)</code></pre>
+      </div>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">__construct(string $message, int $code, ?Throwable $previous, array $context)</span></div>
+        <div class="method"><span class="method-sig">withContext(array $context): static</span><div class="method-desc">Attach data to the exception (chainable).</div></div>
+        <div class="method"><span class="method-sig">getContext(): array</span></div>
+        <div class="method"><span class="method-sig">logLevel(): string</span><div class="method-desc">The appropriate log level.</div></div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Exceptions\{NotFoundException, ValidationException};
+
+class UserController extends Controller
+{
+    public function show(int $id): Response
+    {
+        $user = User::find($id);
+
+        if (!$user) {
+            throw (new NotFoundException('User not found'))
+                ->withContext(['user_id' => $id, 'action' => 'show']);
+        }
+
+        return $this->success($user);
+    }
+
+    public function store(Request $request): Response
+    {
+        $data = $request->all();
+
+        if (empty($data['email'])) {
+            throw new ValidationException([
+                'email' => ['Email is required'],
+            ]);
+        }
+
+        // ...
+    }
+}</code></pre>
+      </div>
+
+      <div class="callout callout-tip mt-4">
+        <div class="callout-title">💡 Why Different logLevel?</div>
+        <code>NotFoundException</code> is a <b>warning</b> (the user hit a wrong URL) but
+        <code>DatabaseException</code> is <b>critical</b> (the system is broken).
+      </div>
+    </section>
+
+    <!-- DEBUGBAR -->
+    <section id="debugbar" class="mb-16">
+      <div class="mb-3"><span class="badge badge-amber">Errors</span></div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">DebugBar</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Core/Errors/DebugBar.php</p>
+      <p class="text-slate-600 leading-7 mb-6">
+        A bar at the bottom of the page that's only rendered when <code>APP_DEBUG=true</code>.
+        Zero dependencies, light and fast.
+      </p>
+
+      <div class="grid sm:grid-cols-2 gap-3 mb-6">
+        <div class="method"><div class="font-bold text-slate-800 text-sm mb-1">📝 Logs</div><div class="method-desc">All logs from this request</div></div>
+        <div class="method"><div class="font-bold text-slate-800 text-sm mb-1">🔍 Queries</div><div class="method-desc">SQL + bindings + execution time</div></div>
+        <div class="method"><div class="font-bold text-slate-800 text-sm mb-1">⏱ Timeline</div><div class="method-desc">Custom time markers</div></div>
+        <div class="method"><div class="font-bold text-slate-800 text-sm mb-1">📊 Metrics</div><div class="method-desc">Total time, memory</div></div>
+      </div>
+
+      <div class="grid gap-3 mb-6">
+        <div class="method"><span class="method-sig">DebugBar::recordQuery(string $sql, array $bindings, float $ms): void</span></div>
+        <div class="method"><span class="method-sig">DebugBar::recordTimeline(string $label, ?float $start = null): void</span></div>
+        <div class="method"><span class="method-sig">DebugBar::render(): string</span><div class="method-desc">Generates the HTML + JS bar. Call it in your layout.</div></div>
+        <div class="method"><span class="method-sig">DebugBar::isEnabled(): bool</span></div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// In a controller or view
+&lt;?= \Core\Errors\DebugBar::render() ?&gt;
+
+// In code
+use Core\Errors\DebugBar;
+
+$start = microtime(true);
+$users = User::with('posts')->paginate(20, 1);
+DebugBar::recordTimeline('users loaded', $start);</code></pre>
+      </div>
+
+      <div class="callout callout-warn mt-4">
+        <div class="callout-title">⚠️ Never in Production!</div>
+        DebugBar is only built when <code>app.debug = true</code>. If debug is enabled in production,
+        sensitive data leaks and performance drops.
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section id="config" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Config Reference</h2>
+      <p class="text-sm text-slate-500 font-mono mb-4">Config/logging.php</p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="px-3 py-2 text-left">Field</th>
+              <th class="px-3 py-2 text-left">Values</th>
+              <th class="px-3 py-2 text-left">Description</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2 font-mono">driver</td><td class="px-3 py-2 font-mono">single | daily | rotating | null</td><td class="px-3 py-2">Handler type</td></tr>
+            <tr><td class="px-3 py-2 font-mono">path</td><td class="px-3 py-2">path</td><td class="px-3 py-2">Directory for logs</td></tr>
+            <tr><td class="px-3 py-2 font-mono">prefix</td><td class="px-3 py-2">name</td><td class="px-3 py-2">Filename prefix</td></tr>
+            <tr><td class="px-3 py-2 font-mono">level</td><td class="px-3 py-2">debug..emergency</td><td class="px-3 py-2">Minimum level</td></tr>
+            <tr><td class="px-3 py-2 font-mono">format</td><td class="px-3 py-2">line | json</td><td class="px-3 py-2">Output format</td></tr>
+            <tr><td class="px-3 py-2 font-mono">retention</td><td class="px-3 py-2">number</td><td class="px-3 py-2">Days to keep</td></tr>
+            <tr><td class="px-3 py-2 font-mono">max_size_mb</td><td class="px-3 py-2">number</td><td class="px-3 py-2">Only for rotating</td></tr>
+            <tr><td class="px-3 py-2 font-mono">max_files</td><td class="px-3 py-2">number</td><td class="px-3 py-2">Only for rotating</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">API Reference</h2>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Logger</h3>
+          <span class="file-path">Core/Logging/Logger.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">__construct(string $channel, array $handlers = [])</span></div>
+          <div class="method"><span class="method-sig">emergency() / alert() / critical() / error() / warning() / notice() / info() / debug()</span></div>
+          <div class="method"><span class="method-sig">log(string $level, $message, array $context = []): void</span></div>
+          <div class="method"><span class="method-sig">addHandler() / getChannel()</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">LogManager</h3>
+          <span class="file-path">Core/Logging/LogManager.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">__construct(array $config)</span></div>
+          <div class="method"><span class="method-sig">channel(?string $name = null): Logger</span></div>
+          <div class="method"><span class="method-sig">stack(array $channels): Logger</span></div>
+          <div class="method"><span class="method-sig">emergency() / ... / debug() (shortcuts)</span></div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">ErrorHandler</h3>
+          <span class="file-path">Core/Errors/ErrorHandler.php</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">__construct(LogManager $logger, bool $debug)</span></div>
+          <div class="method"><span class="method-sig">register(): void</span></div>
+          <div class="method"><span class="method-sig">handleError() / handleException() / handleShutdown()</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">DebugBar + Exceptions</h3>
+          <span class="file-path">Core/Errors/ & Core/Exceptions/</span>
+        </div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">DebugBar::recordQuery() / recordTimeline() / render() / isEnabled()</span></div>
+          <div class="method"><span class="method-sig">AppException::withContext() / getContext() / logLevel()</span></div>
+          <div class="method"><span class="method-sig">ValidationException / NotFoundException / UnauthorizedException</span></div>
+          <div class="method"><span class="method-sig">ForbiddenException / DatabaseException / QueueException</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="recipes" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Recipes</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🔐 Login Logging</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">public function login(Request $request): Response
+{
+    $log = $this->app->log()->channel('auth');
+
+    if (!$this->auth->attempt($email, $password)) {
+        $log->warning('Login failed', [
+            'email' => $email,
+            'ip'    => $request->ip(),
+        ]);
+        return $this->error('Invalid credentials', 401);
+    }
+
+    $log->info('Login successful', [
+        'user_id' => $this->auth->id(),
+        'ip'      => $request->ip(),
+    ]);
+
+    return $this->redirect('/dashboard');
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">📊 Slow Query Logging</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$start = microtime(true);
+$users = User::with('posts')->paginate(20, 1);
+$ms = (microtime(true) - $start) * 1000;
+
+if ($ms > 500) {
+    $this->app->log()->channel('db')->warning('Slow query', [
+        'ms'    => round($ms, 2),
+        'route' => $request->getPath(),
+    ]);
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🛡️ Logging Security Events</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class SecurityMiddleware implements MiddlewareInterface
+{
+    public function handle(Request $request, callable $next, string ...$params): Response
+    {
+        $log = app()->log()->channel('security');
+
+        if ($this->limiter->tooManyAttempts($key, 100, 60)) {
+            $log->warning('Rate limit exceeded', [
+                'ip'     => $request->ip(),
+                'uri'    => $request->getPath(),
+                'method' => $request->getMethod(),
+            ]);
+        }
+
+        return $next($request);
+    }
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🧹 Cleanup Cron</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Cron every night
+$logDir = '/path/to/Storage/logs';
+$cutoff = time() - (30 * 86400);
+
+foreach (glob("{$logDir}/*.log") as $file) {
+    if (filemtime($file) < $cutoff) {
+        @unlink($file);
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">FAQ</h2>
+
+      <div class="space-y-4">
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why do I write logs to separate files?</div>
+          <div class="method-desc">
+            Each channel goes to its own file. So when you want to inspect auth errors, you don't have to grep through a 100MB app log.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What's the difference between Daily and Rotating?</div>
+          <div class="method-desc">
+            <b>Daily:</b> based on date — <code>app-2026-09-15.log</code>.<br>
+            <b>Rotating:</b> based on size — <code>app.log.1</code>, <code>app.log.2</code>.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">What happens to DebugBar in production?</div>
+          <div class="method-desc">
+            It isn't built at all. In <code>Application::registerServices</code> it's only instantiated if <code>app.debug</code> is true.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why is <code>logLevel()</code> separate in each exception?</div>
+          <div class="method-desc">
+            <code>NotFoundException</code> is logged as <b>warning</b> (the user went to a wrong URL), but
+            <code>DatabaseException</code> as <b>critical</b> (the system is broken). Essential for alerting.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How can I verify logs are being written?</div>
+          <div class="method-desc">
+            <div class="code-block mt-2">
+              <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">ls -la Storage/logs/
+tail -f Storage/logs/app-*.log</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-8 pb-16 border-t border-slate-200">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="text-sm text-slate-500">
+          <div class="font-semibold text-slate-700 mb-0.5">Log · Anvil v1.0.0</div>
+          <div>© 2026 · MIT License</div>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="view.html" class="text-slate-500 hover:text-amber-600 transition">← View</a>
+          <a href="console.html" class="text-slate-500 hover:text-amber-600 transition">Next: Console →</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script src="assets/sidebar.js"></script>
+</body>
+</html>

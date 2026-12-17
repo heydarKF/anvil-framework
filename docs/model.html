@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model — Anvil Documentation</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Vazirmatn', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+    colors: { brand: { 50:'#fffbeb',100:'#fef3c7',500:'#f59e0b',600:'#d97706',700:'#b45309',900:'#78350f' } }
+  } }
+}
+</script>
+
+<style>
+  body { font-family: 'Vazirmatn', sans-serif; -webkit-font-smoothing: antialiased; }
+  pre code.hljs { direction: ltr; text-align: left; border-radius: .75rem; font-size: .82rem; line-height: 1.7; padding: 1.15rem 1.25rem; font-family: 'JetBrains Mono', ui-monospace, monospace; background: #0f172a !important; }
+  code:not(pre code) { direction: ltr; display: inline-block; padding: .08rem .45rem; border-radius: .35rem; background: #fffbeb; color: #b45309; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .82em; font-weight: 500; border: 1px solid #fef3c7; }
+  .code-block { position: relative; }
+  .copy-btn { position: absolute; top: .55rem; right: .55rem; background: rgba(255,255,255,.06); color: #94a3b8; border: 1px solid rgba(255,255,255,.08); padding: .22rem .55rem; border-radius: .4rem; font-size: .68rem; cursor: pointer; transition: all .15s; font-family: 'Vazirmatn', sans-serif; }
+  .copy-btn:hover { background: rgba(255,255,255,.12); color: #e2e8f0; }
+  .copy-btn.copied { background: #10b981; color: #fff; border-color: #10b981; }
+  .nav-link { transition: all .12s; position: relative; padding: .4rem .75rem; border-radius: .5rem; display: block; font-size: .875rem; color: #475569; }
+  .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+  .nav-link.active { background: #fffbeb; color: #b45309; font-weight: 600; }
+  .nav-link.active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: #f59e0b; border-radius: 3px; }
+  .nav-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 5rem; }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: .375rem; font-size: .72rem; font-weight: 600; letter-spacing: .01em; }
+  .badge-amber   { background: #fef3c7; color: #78350f; }
+  .badge-blue    { background: #dbeafe; color: #1e40af; }
+  .badge-emerald { background: #d1fae5; color: #065f46; }
+  .badge-slate   { background: #f1f5f9; color: #334155; }
+  .method { padding: 1rem; border-radius: .65rem; border: 1px solid #e2e8f0; background: #fff; transition: all .15s; }
+  .method:hover { border-color: #fde68a; }
+  .method-sig { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: #b45309; font-weight: 600; direction: ltr; display: block; margin-bottom: .35rem; }
+  .method-desc { font-size: .85rem; color: #64748b; line-height: 1.6; }
+  .method-returns { font-size: .75rem; color: #64748b; margin-top: .35rem; display: inline-block; padding: .1rem .4rem; border-radius: .3rem; background: #f8fafc; border: 1px solid #e2e8f0; }
+  .callout { padding: 1rem 1.15rem; border-radius: .65rem; border-left: 3px solid; font-size: .875rem; line-height: 1.7; }
+  .callout-info   { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+  .callout-tip    { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+  .callout-warn   { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+  .callout-danger { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .callout-title { font-weight: 700; margin-bottom: .3rem; }
+  .file-path { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: #64748b; padding: .2rem .5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .35rem; display: inline-block; direction: ltr; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+</style>
+</head>
+
+<body class="bg-white text-slate-800" x-data="{ mobileMenu: false }">
+
+<!-- HEADER -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-lg border-b border-slate-200">
+  <div class="max-w-screen-2xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button @click="mobileMenu = !mobileMenu" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-xs font-bold shrink-0">A</div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 text-sm leading-tight truncate">Anvil</div>
+          <div class="text-[10px] text-amber-600 leading-tight font-medium">Documentation</div>
+        </div>
+      </a>
+      <span class="hidden sm:inline-flex badge badge-slate">v1.0.0</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="https://github.com/your-username/anvil" target="_blank" rel="noopener"
+         class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.1.79-.25.79-.55v-2c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.9-.39 2.88-.39.98 0 1.96.13 2.88.39 2.2-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.77 1.06.77 2.14v3.17c0 .31.21.66.8.55C20.21 21.42 23.5 17.1 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a href="index.html#install" class="px-3.5 py-1.5 text-sm rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium">Install</a>
+    </div>
+  </div>
+</header>
+
+<div class="pt-14 max-w-screen-2xl mx-auto flex">
+
+  <!-- SIDEBAR -->
+  <aside class="fixed lg:sticky top-14 inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 overflow-y-auto h-[calc(100vh-3.5rem)] transform transition-transform lg:translate-x-0 shrink-0"
+    :class="mobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+    <nav class="p-4 space-y-0.5">
+      <div class="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Overview</div>
+      <a href="index.html" class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Home</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Core</div>
+      <a href="kernel.html"   class="nav-link"><span class="nav-dot" style="background:#f59e0b"></span>Kernel</a>
+      <a href="database.html" class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Database</a>
+      <a href="model.html"    class="nav-link"><span class="nav-dot" style="background:#8b5cf6"></span>Model</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">HTTP</div>
+      <a href="http.html"      class="nav-link"><span class="nav-dot" style="background:#10b981"></span>HTTP</a>
+      <a href="auth.html"      class="nav-link"><span class="nav-dot" style="background:#f43f5e"></span>Auth</a>
+      <a href="validator.html" class="nav-link"><span class="nav-dot" style="background:#14b8a6"></span>Validator</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Features</div>
+      <a href="cache.html"   class="nav-link"><span class="nav-dot" style="background:#d946ef"></span>Cache</a>
+      <a href="queue.html"   class="nav-link"><span class="nav-dot" style="background:#84cc16"></span>Queue</a>
+      <a href="storage.html" class="nav-link"><span class="nav-dot" style="background:#f97316"></span>Storage</a>
+      <a href="view.html"    class="nav-link"><span class="nav-dot" style="background:#06b6d4"></span>View</a>
+
+      <div class="px-3 pt-5 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tooling</div>
+      <a href="log.html"     class="nav-link"><span class="nav-dot" style="background:#6366f1"></span>Log</a>
+      <a href="console.html" class="nav-link"><span class="nav-dot" style="background:#64748b"></span>Console</a>
+    </nav>
+  </aside>
+
+  <div x-show="mobileMenu" @click="mobileMenu=false" x-transition.opacity class="fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-10 max-w-3xl">
+
+    <!-- INTRO -->
+    <section id="intro" class="mb-16">
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="badge badge-amber">Stable</span>
+        <span class="badge badge-blue">PHP 8.2+</span>
+        <span class="badge badge-emerald">On top of Database</span>
+        <span class="badge badge-slate">Zero Dependencies</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-bold text-slate-900 mb-5 leading-tight">
+        An object-oriented model layer<br>for Anvil
+      </h1>
+
+      <p class="text-lg text-slate-600 leading-8 mb-8">
+        A lightweight, expressive Active Record layer built on the Database module.
+        No more direct database access or hand-written SQL — just define your models and use an object-oriented API.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mb-10">
+        <a href="#installation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition font-medium text-sm">
+          Get Started
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#api" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-700 transition font-medium text-sm">
+          API Reference
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🎯</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Object-oriented</div>
+          <div class="text-xs text-slate-500 leading-5">Attributes + Relations + Casts</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🔗</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Relations</div>
+          <div class="text-xs text-slate-500 leading-5">hasOne, hasMany, belongsTo, belongsToMany</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-2xl mb-1.5">🪝</div>
+          <div class="font-bold text-slate-900 text-sm mb-0.5">Events</div>
+          <div class="text-xs text-slate-500 leading-5">creating, updating, deleting, ...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="installation" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Installation</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        The Model module requires the Database module. After installing Database, add these files:
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-bash">your-project/
+├── Core/
+│   └── Database/
+│       ├── Database.php
+│       ├── QueryBuilder.php
+│       ├── Model.php                       ← new
+│       ├── ModelQueryBuilder.php           ← new
+│       └── Relations/                      ← new
+│           ├── Relation.php
+│           ├── HasOne.php
+│           ├── HasMany.php
+│           ├── BelongsTo.php
+│           └── BelongsToMany.php</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Namespace</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Database\Model;
+use Core\Database\ModelQueryBuilder;
+use Core\Database\Relations\{Relation, HasOne, HasMany, BelongsTo, BelongsToMany};</code></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">💡 Prerequisite</div>
+        The Model module is built on the Database module. If you've installed Database, no extra work is needed.
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Quick Start</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Build a model and use it in 3 steps.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">1. Define the Model</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">use Core\Database\Model;
+
+class User extends Model
+{
+    protected static string $table    = 'users';
+    protected static array  $fillable = ['name', 'email', 'password'];
+    protected static array  $hidden   = ['password'];
+    protected static array  $casts    = ['is_active' => 'bool'];
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">2. Usage</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Create
+$user = User::create([
+    'name'  => 'Alice',
+    'email' => 'alice@example.com',
+]);
+
+// Read
+$users = User::where('is_active', true)->get();
+$user  = User::find(5);
+
+foreach ($users as $u) {
+    echo $u->name;
+}
+
+// Update
+$user->name = 'Bob';
+$user->save();
+
+// Delete
+$user->delete();</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">3. Relations</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    public function posts()
+    {
+        return $this->hasMany(Post::class, 'user_id');
+    }
+}
+
+class Post extends Model
+{
+    public function author()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+}
+
+// Usage
+$user = User::find(5);
+foreach ($user->posts as $post) {
+    echo $post->title;
+}
+
+$post   = Post::find(10);
+$author = $post->author;   // → User Model</code></pre>
+      </div>
+    </section>
+
+    <!-- DEFINING -->
+    <section id="defining" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Defining a Model</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Each model is a class that extends <code>Model</code>. Configuration is expressed via static properties.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Overridable Settings</h3>
+      <div class="grid gap-3 mb-6">
+        <div class="method">
+          <span class="method-sig">protected static string $table</span>
+          <div class="method-desc">Table name. If empty, inferred from the class name (<code>UserProfile → user_profiles</code>).</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">protected static string $primaryKey = 'id'</span>
+          <div class="method-desc">Primary key column name.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">protected static ?string $connection = null</span>
+          <div class="method-desc">Connection name (if using multi-connection).</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">protected static bool $timestamps = true</span>
+          <div class="method-desc">Automatic management of <code>created_at</code> and <code>updated_at</code>.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">protected static bool $softDelete = false</span>
+          <div class="method-desc">Enable Soft Delete (requires a <code>deleted_at</code> column).</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">protected static array $fillable = []</span>
+          <div class="method-desc">Mass-assignable fields. If empty, <code>$guarded</code> is used instead.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">protected static array $guarded = ['id']</span>
+          <div class="method-desc">Protected fields (used when <code>$fillable</code> is empty).</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">protected static array $hidden = []</span>
+          <div class="method-desc">Fields excluded from <code>toArray()</code>.</div>
+        </div>
+        <div class="method">
+          <span class="method-sig">protected static array $casts = []</span>
+          <div class="method-desc">Automatic type casting (details in Casts section).</div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Full Example</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class Post extends Model
+{
+    protected static string $table      = 'blog_posts';
+    protected static string $primaryKey = 'post_id';
+    protected static bool $timestamps   = true;
+    protected static bool $softDelete   = true;
+
+    protected static array $fillable = [
+        'title', 'slug', 'body', 'user_id', 'status',
+    ];
+
+    protected static array $casts = [
+        'meta'         => 'json',
+        'published_at' => 'datetime',
+        'is_featured'  => 'bool',
+        'views'        => 'int',
+    ];
+
+    public function author()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class, 'post_id');
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- QUERYING -->
+    <section id="querying" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Querying</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        All <code>ModelQueryBuilder</code> methods are available statically on the model.
+        Essentially the same Database API, but returning Models instead of arrays.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// All
+$users = User::get();
+
+// With a condition
+$active = User::where('is_active', true)->get();
+
+// One record
+$user = User::where('email', 'a@b.com')->first();  // ?Model
+$user = User::find(5);                             // ?Model
+
+// With operators
+$rows = User::where('age', '>', 18)
+    ->whereIn('role', ['admin', 'editor'])
+    ->whereNotNull('email')
+    ->whereBetween('created_at', '2026-01-01', '2026-12-31')
+    ->orderBy('created_at', 'DESC')
+    ->limit(20)
+    ->get();
+
+// Count / exists
+$count = User::where('is_active', true)->count();
+if (User::where('email', $e)->exists()) { /* ... */ }
+
+// Single value
+$name = User::find(5)?->name;
+
+// pluck
+$emails = User::pluck('email');
+$map    = User::pluck('name', 'id');
+
+// Debug
+$q = User::where('id', 5);
+echo $q->toSql();
+print_r($q->getBindings());</code></pre>
+      </div>
+    </section>
+
+    <!-- CRUD -->
+    <section id="crud" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">CRUD</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Create</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Approach 1: mass create
+$user = User::create([
+    'name'  => 'Alice',
+    'email' => 'alice@example.com',
+]);
+echo $user->id;      // ← value after insert
+
+// Approach 2: manual
+$user = new User();
+$user->name  = 'Alice';
+$user->email = 'alice@example.com';
+$user->save();</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Update</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Approach 1: change attribute + save
+$user->name = 'Bob';
+$user->save();
+
+// Approach 2: update array
+$user->update(['name' => 'Bob', 'email' => 'b@c.com']);
+
+// Approach 3: bulk update (no events)
+User::where('is_active', false)->update(['status' => 'archived']);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Delete</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Delete instance (with events)
+$user = User::find(5);
+$user->delete();
+
+// Bulk delete (no events)
+User::where('last_login', '<', '2024-01-01')->delete();
+
+// If Soft Delete is enabled, this becomes a soft delete. Otherwise, a hard delete.</code></pre>
+      </div>
+
+      <div class="callout callout-warn mt-4">
+        <div class="callout-title">⚠️ Bulk vs. Instance Difference</div>
+        Bulk operations (like <code>User::where(...)-&gt;update()</code>) do not dispatch events.
+        For events, use an instance. Casts <b>are</b> applied to bulk operations.
+      </div>
+    </section>
+
+    <!-- ATTRIBUTES & CASTS -->
+    <section id="attributes" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Attributes & Casts</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Mass Assignment</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    // Whitelist (recommended)
+    protected static array $fillable = ['name', 'email', 'password'];
+
+    // Or Blacklist
+    // protected static array $guarded = ['id', 'is_admin'];
+}
+
+// fillable is enforced
+$user = User::create([
+    'name'     => 'Alice',
+    'email'    => 'a@b.com',
+    'is_admin' => true,   // ← ignored
+]);
+
+// To bypass fillable:
+$user->forceFill(['is_admin' => true]);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Casts</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    protected static array $casts = [
+        'is_active'  => 'bool',
+        'age'        => 'int',
+        'balance'    => 'float',
+        'meta'       => 'json',       // or 'array'
+        'birth_date' => 'date',
+        'last_login' => 'datetime',
+    ];
+}
+
+$user->is_active;    // ← bool (not '1' or 1)
+$user->meta;         // ← array (not a JSON string)
+$user->birth_date;   // ← \DateTime</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Supported Casts</h3>
+      <div class="grid sm:grid-cols-2 gap-2">
+        <div class="method"><span class="method-sig">bool / boolean</span><div class="method-desc">Store: 0/1 | Read: bool</div></div>
+        <div class="method"><span class="method-sig">int / integer</span></div>
+        <div class="method"><span class="method-sig">float / double / decimal</span></div>
+        <div class="method"><span class="method-sig">string</span></div>
+        <div class="method"><span class="method-sig">array / json</span><div class="method-desc">Store: JSON | Read: array</div></div>
+        <div class="method"><span class="method-sig">date / datetime</span><div class="method-desc">Store: Y-m-d H:i:s | Read: \DateTime</div></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3 mt-6">Hidden Fields</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    protected static array $hidden = ['password', 'remember_token'];
+}
+
+$user->toArray();   // ← password omitted</code></pre>
+      </div>
+    </section>
+
+    <!-- PAGINATION -->
+    <section id="pagination" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Pagination</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        The output contains an array of Models (not raw arrays). Soft delete and casts are applied.
+      </p>
+
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$page = User::where('is_active', true)
+    ->orderBy('created_at', 'DESC')
+    ->paginate(15, $currentPage);
+
+// Output:
+// [
+//     'data'         => [User, User, User, ...],  ← Models
+//     'total'        => 143,
+//     'per_page'     => 15,
+//     'current_page' => 3,
+//     'last_page'    => 10,
+// ]
+
+foreach ($page['data'] as $user) {
+    echo $user->name;
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- RELATIONS -->
+    <section id="relations" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Relations</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">hasOne</h3>
+      <p class="text-sm text-slate-600 mb-3">A one-to-one relationship. The current model is the "owner".</p>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    public function profile()
+    {
+        return $this->hasOne(Profile::class, 'user_id');
+    }
+}
+
+$user = User::find(5);
+$profile = $user->profile;   // ← ?Profile</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">hasMany</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    public function posts()
+    {
+        return $this->hasMany(Post::class, 'user_id');
+    }
+}
+
+$user = User::find(5);
+
+foreach ($user->posts as $post) {
+    echo $post->title;
+}
+
+echo count($user->posts);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">belongsTo</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class Post extends Model
+{
+    public function author()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+}
+
+$post   = Post::find(10);
+$author = $post->author;   // ← ?User
+
+if ($author) {
+    echo $author->name;
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">belongsToMany</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    public function roles()
+    {
+        return $this->belongsToMany(
+            Role::class,        // related model
+            'user_roles',       // pivot table
+            'user_id',          // foreign pivot key (this model)
+            'role_id'           // related pivot key (related model)
+        );
+    }
+}
+
+$user = User::find(5);
+
+foreach ($user->roles as $role) {
+    echo $role->name;
+}</code></pre>
+      </div>
+
+      <div class="callout callout-info mt-4">
+        <div class="callout-title">📘 Pivot Structure</div>
+        The <code>user_roles</code> table must have two columns, <code>user_id</code> and <code>role_id</code>.
+      </div>
+    </section>
+
+    <!-- EAGER LOADING -->
+    <section id="eager" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Eager Loading</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Avoid N+1 with <code>with()</code>. Instead of N+1 queries, only 2 queries are sent.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// ❌ N+1 — 101 queries for 100 users
+$users = User::get();
+foreach ($users as $u) {
+    echo count($u->posts);   // ← one query each time
+}
+
+// ✅ Eager Load — only 2 queries
+$users = User::with('posts')->get();
+foreach ($users as $u) {
+    echo count($u->posts);   // ← preloaded
+}
+
+// Multiple relations at once
+$users = User::with(['posts', 'profile', 'roles'])->get();
+
+// Combined with other filters
+$users = User::with('posts')
+    ->where('is_active', true)
+    ->orderBy('created_at', 'DESC')
+    ->paginate(20, 1);</code></pre>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">🧠 How Does It Work?</div>
+        Parent models are loaded first, then one <code>WHERE IN (...)</code> query fetches all children, which are grouped in PHP by FK.
+        For <code>belongsToMany</code>, an INNER JOIN on the pivot.
+      </div>
+    </section>
+
+    <!-- SCOPES -->
+    <section id="scopes" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Query Scopes</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Reusable filters. Methods starting with <code>scope</code> are automatically available.
+      </p>
+
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    // User::active()->get()
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    // User::ofRole('admin')->get()
+    public function scopeOfRole($query, string $roleName)
+    {
+        return $query->whereRaw(
+            'id IN (SELECT user_id FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.name = ?)',
+            [$roleName]
+        );
+    }
+
+    // User::recent(7)->get()
+    public function scopeRecent($query, int $days = 30)
+    {
+        return $query->where('created_at', '>=', date('Y-m-d H:i:s', strtotime("-{$days} days")));
+    }
+}
+
+// Usage
+$users = User::active()->get();
+$admins = User::active()->ofRole('admin')->get();
+$recent = User::recent(7)->orderBy('created_at', 'DESC')->get();</code></pre>
+      </div>
+    </section>
+
+    <!-- EVENTS -->
+    <section id="events" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Events</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        Run logic in the model lifecycle. Two approaches: a method on the model, or a registered listener.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Event Types</h3>
+      <div class="grid sm:grid-cols-2 gap-2 mb-6">
+        <div class="method"><span class="method-sig">creating</span><div class="method-desc">Before INSERT</div></div>
+        <div class="method"><span class="method-sig">created</span><div class="method-desc">After INSERT</div></div>
+        <div class="method"><span class="method-sig">updating</span><div class="method-desc">Before UPDATE</div></div>
+        <div class="method"><span class="method-sig">updated</span><div class="method-desc">After UPDATE</div></div>
+        <div class="method"><span class="method-sig">deleting</span><div class="method-desc">Before DELETE</div></div>
+        <div class="method"><span class="method-sig">deleted</span><div class="method-desc">After DELETE</div></div>
+        <div class="method"><span class="method-sig">saving</span><div class="method-desc">Before save (insert/update)</div></div>
+        <div class="method"><span class="method-sig">saved</span><div class="method-desc">After save</div></div>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Approach 1: Method on the Model</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    // To cancel creation — return false
+    protected function creating(): bool
+    {
+        if (!$this->email) {
+            return false;
+        }
+        $this->password = password_hash($this->password, PASSWORD_BCRYPT);
+        return true;
+    }
+
+    protected function created(): void
+    {
+        Mailer::send($this->email, 'Welcome');
+    }
+
+    protected function deleting(): bool
+    {
+        if ($this->is_admin) {
+            return false;
+        }
+        return true;
+    }
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Approach 2: Static Listener</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Somewhere in bootstrap or a service provider
+User::on('created', function (User $user) {
+    Mailer::send($user->email, 'Welcome');
+});
+
+User::on('deleting', function (User $user) {
+    if ($user->is_admin) return false;
+    return true;
+});
+
+User::on('updated', function (User $user) {
+    Log::info("User {$user->id} was updated");
+});</code></pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ Use Only on()</div>
+        Static shortcuts like <code>User::creating($cb)</code> don't exist, because they'd conflict with instance methods.
+        To register listeners, always use <code>User::on('creating', $cb)</code>.
+      </div>
+
+      <div class="callout callout-danger mt-3">
+        <div class="callout-title">⚠️ Events and Bulk</div>
+        Bulk operations like <code>User::where(...)-&gt;update()</code> fire no events. Only via an instance.
+      </div>
+    </section>
+
+    <!-- SOFT DELETE -->
+    <section id="softdelete" class="mb-16">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Soft Delete</h2>
+      <p class="text-slate-600 leading-7 mb-6">
+        The record isn't removed, only the <code>deleted_at</code> column is populated. All queries filter automatically.
+      </p>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Enable</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// 1. Column on the table
+$schema->create('users', function (Blueprint $t) {
+    $t->id();
+    $t->string('name');
+    $t->timestamps();
+    $t->softDeletes();   // ← deleted_at TIMESTAMP NULL
+});
+
+// 2. Enable on the model
+class User extends Model
+{
+    protected static bool $softDelete = true;
+}</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">Usage</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$user = User::find(5);
+$user->delete();             // ← Soft: deleted_at = now()
+
+$user->restore();            // ← Restore
+$user->forceDelete();        // ← Actually remove
+
+// Queries filter automatically
+$all      = User::get();                 // deleted_at IS NULL only
+$trashed  = User::onlyTrashed()->get();  // only deleted records
+$everyone = User::withTrashed()->get();  // everything
+
+// Access a deleted instance
+$user = User::withTrashed()->find(5);
+if ($user->deleted_at) {
+    echo 'This record is soft-deleted';
+}</code></pre>
+      </div>
+
+      <div class="callout callout-info mt-4">
+        <div class="callout-title">📘 Compatibility</div>
+        Soft delete cooperates with <code>count()</code>, <code>exists()</code>, <code>find()</code>, <code>paginate()</code>,
+        <code>relations()</code>, and <code>eager loading</code>.
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">API Reference</h2>
+
+      <!-- Model -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">Model</h3>
+          <span class="file-path">Core/Database/Model.php</span>
+        </div>
+
+        <div class="text-sm font-semibold text-slate-700 mb-2 mt-4">Static Entry Points</div>
+        <div class="grid gap-2 mb-4">
+          <div class="method"><span class="method-sig">query(): ModelQueryBuilder</span></div>
+          <div class="method"><span class="method-sig">create(array $attrs = []): static</span></div>
+          <div class="method"><span class="method-sig">with($relations): ModelQueryBuilder</span></div>
+          <div class="method"><span class="method-sig">withTrashed() / onlyTrashed(): ModelQueryBuilder</span></div>
+          <div class="method"><span class="method-sig">find($id, $col = 'id'): ?static</span></div>
+          <div class="method"><span class="method-sig">where(...) / orderBy(...) / get() / first()</span><div class="method-desc">Forwarded to the Builder via __callStatic</div></div>
+        </div>
+
+        <div class="text-sm font-semibold text-slate-700 mb-2">Instance Methods</div>
+        <div class="grid gap-2 mb-4">
+          <div class="method"><span class="method-sig">save(): bool</span></div>
+          <div class="method"><span class="method-sig">update(array $attrs = []): bool</span></div>
+          <div class="method"><span class="method-sig">delete(): bool / restore(): bool / forceDelete(): bool</span></div>
+          <div class="method"><span class="method-sig">refresh(): static</span></div>
+          <div class="method"><span class="method-sig">fill(array $attrs): static / forceFill(array $attrs): static</span></div>
+          <div class="method"><span class="method-sig">toArray(): array</span></div>
+          <div class="method"><span class="method-sig">isDirty(): bool</span></div>
+          <div class="method"><span class="method-sig">getKey() / getKeyName(): mixed</span></div>
+          <div class="method"><span class="method-sig">exists(): bool / getAttributes(): array</span></div>
+          <div class="method"><span class="method-sig">setRelation($name, $value) / getRelation($name)</span></div>
+          <div class="method"><span class="method-sig">getAttribute($name) / setAttribute($name, $value)</span></div>
+        </div>
+
+        <div class="text-sm font-semibold text-slate-700 mb-2">Static Helpers</div>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">castForStorage(string $name, mixed $value): mixed</span></div>
+          <div class="method"><span class="method-sig">getTable() / getPrimaryKey() / hasTimestamps() / hasSoftDelete()</span></div>
+          <div class="method"><span class="method-sig">on(string $event, callable $listener): void</span></div>
+        </div>
+      </div>
+
+      <!-- ModelQueryBuilder -->
+      <div>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900">ModelQueryBuilder</h3>
+          <span class="file-path">Core/Database/ModelQueryBuilder.php</span>
+        </div>
+        <p class="text-sm text-slate-600 mb-4 leading-7">
+          Inherits every <code>QueryBuilder</code> method. Methods specific to this class:
+        </p>
+        <div class="grid gap-2">
+          <div class="method"><span class="method-sig">with(string|array $relations): static</span></div>
+          <div class="method"><span class="method-sig">withTrashed() / onlyTrashed(): static</span></div>
+          <div class="method"><span class="method-sig">get(): array&lt;Model&gt;</span></div>
+          <div class="method"><span class="method-sig">find($id): ?Model / first(): ?Model</span></div>
+          <div class="method"><span class="method-sig">paginate($perPage, $page): array</span></div>
+          <div class="method"><span class="method-sig">update(array $data): int</span><div class="method-desc">Applies casts automatically</div></div>
+          <div class="method"><span class="method-sig">delete(): int / forceDelete(): int</span></div>
+          <div class="method"><span class="method-sig">count() / exists() / value()</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="recipes" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Recipes</h2>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🔐 User Registration with Password Hashing</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class User extends Model
+{
+    protected function creating(): bool
+    {
+        if (isset($this->password)) {
+            $this->password = password_hash($this->password, PASSWORD_BCRYPT);
+        }
+        return true;
+    }
+}
+
+$user = User::create([
+    'name'     => $name,
+    'email'    => $email,
+    'password' => $password,   // ← auto-hashed
+]);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">📊 Dashboard With Relations</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">$user = User::with(['posts', 'profile', 'roles'])->find($id);
+
+if (!$user) return $this->notFound();
+
+return $this->success([
+    'name'       => $user->name,
+    'avatar'     => $user->profile?->avatar,
+    'post_count' => count($user->posts),
+    'roles'      => array_map(fn($r) => $r->name, $user->roles),
+]);</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🗑️ Soft Delete With Restore</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Soft delete
+$user->delete();
+
+// Recycle bin listing
+$trashed = User::onlyTrashed()
+    ->orderBy('deleted_at', 'DESC')
+    ->paginate(20, 1);
+
+// Restore
+$user = User::withTrashed()->find($id);
+$user->restore();
+
+// Permanent delete
+$user->forceDelete();</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">📧 Send an Email After Registration</h3>
+      <div class="code-block mb-6">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">// Somewhere in bootstrap
+User::on('created', function (User $user) {
+    Mailer::send($user->email, 'welcome', [
+        'name' => $user->name,
+    ]);
+});</code></pre>
+      </div>
+
+      <h3 class="text-lg font-bold text-slate-900 mb-3">🔍 Filtered Search With Scopes</h3>
+      <div class="code-block">
+        <button class="copy-btn">Copy</button>
+<pre><code class="language-php">class Post extends Model
+{
+    public function scopePublished($q)     { return $q->where('status', 'published'); }
+    public function scopeFeatured($q)      { return $q->where('is_featured', true); }
+    public function scopeByAuthor($q, $id) { return $q->where('user_id', $id); }
+}
+
+$posts = Post::published()
+    ->featured()
+    ->byAuthor($userId)
+    ->with('comments')
+    ->orderBy('published_at', 'DESC')
+    ->paginate(15, $page);</code></pre>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mb-16 pt-8 border-t border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">FAQ</h2>
+
+      <div class="space-y-4">
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why don't some operations dispatch events?</div>
+          <div class="method-desc">
+            Bulk operations like <code>User::where(...)-&gt;update([...])</code> send a single SQL statement without an instance.
+            For events, use <code>User::find($id)-&gt;update([...])</code>.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Are casts applied on bulk update?</div>
+          <div class="method-desc">
+            Yes. <code>ModelQueryBuilder::update()</code> casts values.
+            So <code>User::where(...)-&gt;update(['is_active' =&gt; false])</code> is persisted correctly.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I load multi-level relations?</div>
+          <div class="method-desc">
+            Only one level is supported for now. <code>with('posts')</code> loads only <code>posts</code>.
+            Nested (<code>with('posts.comments')</code>) is planned for a future release.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why don't <code>User::creating($cb)</code> shortcuts exist?</div>
+          <div class="method-desc">
+            Because they'd conflict with the instance method <code>protected function creating()</code>, and PHP forbids that.
+            Always use <code>User::on('creating', $cb)</code>.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Why does <code>$model-&gt;relation</code> run a query on first access?</div>
+          <div class="method-desc">
+            That's lazy loading. If you know you'll need the relation, use <code>with()</code> to avoid N+1.
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">How do I make a model completely undeletable?</div>
+          <div class="method-desc">
+            <div class="code-block mt-2">
+              <button class="copy-btn">Copy</button>
+<pre><code class="language-php">protected function deleting(): bool
+{
+    return false;
+}</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="method">
+          <div class="font-semibold text-slate-800 mb-2">Is <code>paginate()</code> compatible with soft delete?</div>
+          <div class="method-desc">
+            Yes. <code>total</code> is automatically calculated with the soft delete filter applied.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-8 pb-16 border-t border-slate-200">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="text-sm text-slate-500">
+          <div class="font-semibold text-slate-700 mb-0.5">Model · Anvil v1.0.0</div>
+          <div>© 2026 · MIT License</div>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="database.html" class="text-slate-500 hover:text-amber-600 transition">← Database</a>
+          <a href="http.html" class="text-slate-500 hover:text-amber-600 transition">Next: HTTP →</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script src="assets/sidebar.js"></script>
+</body>
+</html>
