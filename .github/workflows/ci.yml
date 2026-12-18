@@ -112,7 +112,7 @@ jobs:
           extensions: mbstring
           coverage: none
       - name: Install PHP CS Fixer
-        run: composer require --dev friendsofphp/php-cs-fixer --no-interaction
+        run: composer install --prefer-dist --no-progress --no-interaction --optimize-autoloader
       - name: Check code style
         run: vendor/bin/php-cs-fixer fix --dry-run --diff
 
@@ -128,6 +128,6 @@ jobs:
           extensions: mbstring
           coverage: none
       - name: Install PHPStan
-        run: composer require --dev phpstan/phpstan --no-interaction
+        run: composer install --prefer-dist --no-progress --no-interaction --optimize-autoloader
       - name: Run PHPStan
         run: vendor/bin/phpstan analyse --memory-limit=512M
