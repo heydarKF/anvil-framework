@@ -118,10 +118,12 @@ class Router
         $this->groupPrefix     = $prevPrefix . ($attributes['prefix'] ?? '');
         $this->groupMiddleware = array_merge($prevMw, $attributes['middleware'] ?? []);
 
-        $callback($this);
-
-        $this->groupPrefix     = $prevPrefix;
-        $this->groupMiddleware = $prevMw;
+        try {
+            $callback($this);
+        } finally {
+            $this->groupPrefix     = $prevPrefix;
+            $this->groupMiddleware = $prevMw;
+        }
     }
 
     // ─── URL Generation ───
@@ -154,10 +156,14 @@ class Router
         $method = $request->getMethod();
         $path   = $request->getPath();
 
-        if ($this->basePath && str_starts_with($path, $this->basePath)) {
-            $path = substr($path, strlen($this->basePath));
+        if ($this->basePath) {
+            $basePath = $this->basePath . '/';
+            if (str_starts_with($path, $basePath)) {
+                $path = substr($path, strlen($basePath) - 1);
+            } elseif ($path === $this->basePath) {
+                $path = '/';
+            }
         }
-        if ($path === '') $path = '/';
 
         foreach ($this->routes as $route) {
             if ($route['method'] !== $method) continue;
@@ -198,18 +204,38 @@ class Router
         // {param} → [:param]
         $route = preg_replace('/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/', '[:$1]', $route);
 
-        $pattern = preg_replace_callback(
-            '`\[(?:([^:\]]*+))?:([a-zA-Z_][a-zA-Z0-9_]*)?\]`',
-            function ($m) {
-                $type  = $m[1] ?: '';
-                $param = $m[2] ?? '';
+        // Split by placeholders to escape static parts
+        // Matches: [:param?] (optional), [:param] (required), [type:param] (typed), [param] (required)
+        $parts = preg_split('`(\[?:[a-zA-Z_][a-zA-Z0-9_]*\??\]|\[[a-zA-Z_][a-zA-Z0-9_]*\])`', $route, -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        $pattern = '';
+        foreach ($parts as $part) {
+            if ($part === '') continue;
+            
+            // Check if this is a placeholder
+            if (preg_match('`^\[?:([a-zA-Z_][a-zA-Z0-9_]*)\?\]$`', $part, $m)) {
+                // Optional parameter [:param?]
+                $param = $m[1];
+                $pattern .= "(?:(?P<{$param}>[^/.]++))?";
+            } elseif (preg_match('`^\[:([a-zA-Z_][a-zA-Z0-9_]*)\]$`', $part, $m)) {
+                // Required parameter [:param] (from {param})
+                $param = $m[1];
+                $pattern .= "(?P<{$param}>[^/.]++)";
+            } elseif (preg_match('`^\[([a-zA-Z_][a-zA-Z0-9_]*)\]$`', $part, $m)) {
+                // Required parameter [param] (FastRoute style)
+                $param = $m[1];
+                $pattern .= "(?P<{$param}>[^/.]++)";
+            } elseif (preg_match('`^\[([^:\]]*+):([a-zA-Z_][a-zA-Z0-9_]*)\]$`', $part, $m)) {
+                // Typed parameter [type:param]
+                $type = $m[1];
+                $param = $m[2];
                 $regex = $this->matchTypes[$type] ?? $this->matchTypes[''];
-                return $param !== ''
-                    ? "(?P<{$param}>{$regex})"
-                    : "({$regex})";
-            },
-            $route
-        );
+                $pattern .= "(?P<{$param}>{$regex})";
+            } else {
+                // Static part - escape regex special characters
+                $pattern .= preg_quote($part, '`');
+            }
+        }
 
         return '`^' . $pattern . '$`u';
     }

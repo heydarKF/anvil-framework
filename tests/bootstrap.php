@@ -3,6 +3,13 @@ declare(strict_types=1);
 
 $base = dirname(__DIR__);
 
+// ─── Test environment defaults ───
+$_ENV['APP_KEY'] ??= 'test_key_123456789012345678901234'; // 32 chars for testing
+$_ENV['APP_ENV'] ??= 'testing';
+$_ENV['APP_DEBUG'] ??= true;
+$_ENV['SESSION_SECURE_COOKIE'] ??= false;
+$_ENV['SESSION_ENCRYPT'] ??= false;
+
 // ─── Composer autoloader (برای Twig و helpers) ───
 $composerAutoload = $base . '/vendor/autoload.php';
 if (file_exists($composerAutoload)) {

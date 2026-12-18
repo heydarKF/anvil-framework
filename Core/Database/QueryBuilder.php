@@ -5,6 +5,7 @@ namespace Core\Database;
 
 use PDO;
 use RuntimeException;
+use InvalidArgumentException;
 
 class QueryBuilder
 {
@@ -22,24 +23,77 @@ class QueryBuilder
     public function __construct(
         protected PDO $pdo,
         protected string $table
-    ) {}
+    ) {
+        $this->table = $this->parseTableWithAlias($table);
+    }
+
+    /**
+     * Validate a SQL identifier (table name, column name, alias)
+     * Allows: simple names, qualified names (table.column), wildcards (*, table.*)
+     */
+    protected function validateIdentifier(string $identifier): string
+    {
+        // Allow wildcard *
+        if ($identifier === '*') {
+            return $identifier;
+        }
+
+        // Allow qualified wildcard table.*
+        if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*\.\*$/', $identifier)) {
+            return $identifier;
+        }
+
+        // Allow qualified names like "table.column" or "schema.table"
+        $parts = explode('.', $identifier);
+        foreach ($parts as $part) {
+            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $part)) {
+                throw new InvalidArgumentException("Invalid identifier: {$identifier}");
+            }
+        }
+        return $identifier;
+    }
+
+    /**
+     * Validate and normalize a column name (can include table prefix)
+     */
+    protected function validateColumn(string $column): string
+    {
+        return $this->validateIdentifier($column);
+    }
+
+    /**
+     * Validate a table name
+     */
+    protected function validateTable(string $table): string
+    {
+        return $this->validateIdentifier($table);
+    }
 
     // ─── Select / Alias ───
     public function select(string|array $columns = ['*']): static
     {
-        $this->columns = is_array($columns) ? $columns : func_get_args();
+        $cols = is_array($columns) ? $columns : func_get_args();
+        $this->columns = array_map(function ($c) {
+            if ($c === '*') return '*';
+            // Allow raw SQL expressions (functions, aliases with AS, etc.)
+            if (preg_match('/\s|\(|\)/', $c)) {
+                return $c;
+            }
+            return $this->validateColumn($c);
+        }, $cols);
         return $this;
     }
 
     public function as(string $alias): static
     {
-        $this->alias = $alias;
+        $this->alias = $this->validateIdentifier($alias);
         return $this;
     }
 
     // ─── Where ───
     public function where(string $column, mixed $operator = null, mixed $value = null): static
     {
+        $column = $this->validateColumn($column);
         if (func_num_args() === 2) {
             [$value, $operator] = [$operator, '='];
         }
@@ -53,6 +107,7 @@ class QueryBuilder
 
     public function orWhere(string $column, mixed $operator = null, mixed $value = null): static
     {
+        $column = $this->validateColumn($column);
         if (func_num_args() === 2) {
             [$value, $operator] = [$operator, '='];
         }
@@ -63,40 +118,45 @@ class QueryBuilder
 
     public function whereIn(string $column, array $values): static
     {
+        $column = $this->validateColumn($column);
         if (empty($values)) {
             $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => '1 = 0'];
             return $this;
         }
         $ph = implode(',', array_fill(0, count($values), '?'));
-        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "$column IN ($ph)"];
+        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "{$column} IN ({$ph})"];
         array_push($this->bindings, ...array_values($values));
         return $this;
     }
 
     public function whereNotIn(string $column, array $values): static
     {
+        $column = $this->validateColumn($column);
         if (empty($values)) return $this;
         $ph = implode(',', array_fill(0, count($values), '?'));
-        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "$column NOT IN ($ph)"];
+        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "{$column} NOT IN ({$ph})"];
         array_push($this->bindings, ...array_values($values));
         return $this;
     }
 
     public function whereNull(string $column): static
     {
-        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "$column IS NULL"];
+        $column = $this->validateColumn($column);
+        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "{$column} IS NULL"];
         return $this;
     }
 
     public function whereNotNull(string $column): static
     {
-        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "$column IS NOT NULL"];
+        $column = $this->validateColumn($column);
+        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "{$column} IS NOT NULL"];
         return $this;
     }
 
     public function whereBetween(string $column, mixed $min, mixed $max): static
     {
-        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "$column BETWEEN ? AND ?"];
+        $column = $this->validateColumn($column);
+        $this->wheres[] = ['raw' => true, 'bool' => 'AND', 'sql' => "{$column} BETWEEN ? AND ?"];
         $this->bindings[] = $min;
         $this->bindings[] = $max;
         return $this;
@@ -112,22 +172,50 @@ class QueryBuilder
     // ─── Join ───
     public function join(string $table, string $first, string $op, string $second, string $type = 'INNER'): static
     {
+        // Parse table with optional alias: "table", "table AS alias", "table alias"
+        $table = $this->parseTableWithAlias($table);
+        $first  = $this->validateColumn($first);
+        $second = $this->validateColumn($second);
         $this->joins[] = strtoupper($type) . " JOIN {$table} ON {$first} {$op} {$second}";
         return $this;
     }
     public function leftJoin(string $t, string $a, string $op, string $b): static  { return $this->join($t, $a, $op, $b, 'LEFT'); }
     public function rightJoin(string $t, string $a, string $op, string $b): static { return $this->join($t, $a, $op, $b, 'RIGHT'); }
 
+    /**
+     * Parse table name with optional alias
+     * Supports: "table", "table AS alias", "table alias"
+     */
+    protected function parseTableWithAlias(string $table): string
+    {
+        // Check for "AS alias" pattern
+        if (preg_match('/^([a-zA-Z_][a-zA-Z0-9_\.]*)\s+AS\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i', $table, $m)) {
+            $tableName = $this->validateTable($m[1]);
+            $alias = $this->validateIdentifier($m[2]);
+            return "{$tableName} AS {$alias}";
+        }
+        // Check for "table alias" pattern (without AS)
+        if (preg_match('/^([a-zA-Z_][a-zA-Z0-9_\.]*)\s+([a-zA-Z_][a-zA-Z0-9_]*)$/', $table, $m)) {
+            $tableName = $this->validateTable($m[1]);
+            $alias = $this->validateIdentifier($m[2]);
+            return "{$tableName} {$alias}";
+        }
+        // Simple table name
+        return $this->validateTable($table);
+    }
+
     // ─── Order / Group / Limit ───
     public function orderBy(string $column, string $dir = 'ASC'): static
     {
+        $column = $this->validateColumn($column);
         $this->orders[] = $column . ' ' . (strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC');
         return $this;
     }
 
     public function groupBy(string ...$columns): static
     {
-        array_push($this->groups, ...$columns);
+        $validated = array_map(fn($c) => $this->validateColumn($c), $columns);
+        array_push($this->groups, ...$validated);
         return $this;
     }
 
@@ -178,6 +266,9 @@ class QueryBuilder
 
     public function count(string $column = '*'): int
     {
+        if ($column !== '*') {
+            $column = $this->validateColumn($column);
+        }
         $row = $this->select("COUNT({$column}) as aggregate")->first();
         return (int) ($row['aggregate'] ?? 0);
     }
@@ -212,7 +303,7 @@ class QueryBuilder
         if (empty($data)) throw new RuntimeException('Insert data empty.');
         if (is_array(reset($data))) return $this->insertMany($data);
 
-        $cols = array_keys($data);
+        $cols = array_map(fn($c) => $this->validateColumn($c), array_keys($data));
         $ph   = implode(', ', array_fill(0, count($cols), '?'));
         $sql  = sprintf('INSERT INTO %s (%s) VALUES (%s)', $this->table, implode(', ', $cols), $ph);
 
@@ -225,7 +316,7 @@ class QueryBuilder
     {
         if (empty($rows)) return 0;
 
-        $cols  = array_keys($rows[0]);
+        $cols  = array_map(fn($c) => $this->validateColumn($c), array_keys($rows[0]));
         $tuple = '(' . implode(', ', array_fill(0, count($cols), '?')) . ')';
         $sql   = sprintf(
             'INSERT INTO %s (%s) VALUES %s',
@@ -247,7 +338,8 @@ class QueryBuilder
     public function update(array $data): int
     {
         if (empty($data)) return 0;
-        $set = implode(', ', array_map(fn($c) => "$c = ?", array_keys($data)));
+        $cols = array_map(fn($c) => $this->validateColumn($c), array_keys($data));
+        $set  = implode(', ', array_map(fn($c) => "$c = ?", $cols));
         $sql = "UPDATE {$this->table} SET $set" . $this->compileWheres();
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(array_merge(array_values($data), $this->bindings));
@@ -263,6 +355,7 @@ class QueryBuilder
 
     public function increment(string $column, int $amount = 1): int
     {
+        $column = $this->validateColumn($column);
         $stmt = $this->pdo->prepare("UPDATE {$this->table} SET {$column} = {$column} + ?" . $this->compileWheres());
         $stmt->execute(array_merge([$amount], $this->bindings));
         return $stmt->rowCount();

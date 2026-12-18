@@ -43,7 +43,7 @@ return [
     | performed automatically by the framework based on your app key.
     |
     */
-    'encrypt' => (bool) ($_ENV['SESSION_ENCRYPT'] ?? false),
+    'encrypt' => (bool) ($_ENV['SESSION_ENCRYPT'] ?? true),
 
     /*
     |--------------------------------------------------------------------------
@@ -127,7 +127,7 @@ return [
     | the cookie from being sent to you if you can not be accessed securely.
     |
     */
-    'secure' => (bool) ($_ENV['SESSION_SECURE_COOKIE'] ?? false),
+    'secure' => (bool) ($_ENV['SESSION_SECURE_COOKIE'] ?? true),
 
     /*
     |--------------------------------------------------------------------------

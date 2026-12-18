@@ -42,12 +42,8 @@
             "@analyse",
             "@test"
         ],
-        "post-install-cmd": [
-            "@php bin/console migrate run --no-interaction || true"
-        ],
-        "post-update-cmd": [
-            "@php bin/console migrate run --no-interaction || true"
-        ]
+        "post-install-cmd": [],
+        "post-update-cmd": []
     },
     "config": {
         "optimize-autoloader": true,

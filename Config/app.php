@@ -28,7 +28,7 @@ return [
     | application. If disabled, a simple generic error page is shown.
     |
     */
-    'debug' => (bool) ($_ENV['APP_DEBUG'] ?? true),
+    'debug' => (bool) ($_ENV['APP_DEBUG'] ?? false),
 
     /*
     |--------------------------------------------------------------------------
@@ -107,7 +107,7 @@ return [
     |
     */
     'trusted_proxies' => [
-        'proxies' => '*',
+        'proxies' => [],
         'headers' => 0xFFFF, // All headers
     ],
 
