@@ -137,17 +137,59 @@ class FileDriver implements CacheInterface
     {
         $indexFile = $this->path . '/_tag_' . md5($tag) . '.idx';
 
+        // Acquire an exclusive lock on the index file so concurrent
+        // read-modify-write cycles cannot lose updates.
+        $lockFile = $indexFile . '.lock';
+        $fp = @fopen($lockFile, 'c+');
+        if ($fp === false) {
+            // Fall back to unlocked operation if locking is unavailable.
+            $this->writeTagIndex($indexFile, $key);
+            return;
+        }
+        try {
+            if (!flock($fp, LOCK_EX)) {
+                $this->writeTagIndex($indexFile, $key);
+                return;
+            }
+
+            $keys = [];
+            if (is_file($indexFile)) {
+                $raw = @file_get_contents($indexFile);
+                $keys = $raw ? (@unserialize($raw) ?: []) : [];
+            }
+
+            if (!in_array($key, $keys, true)) {
+                $keys[] = $key;
+                $this->writeTagIndexAtomic($indexFile, $keys);
+            }
+        } finally {
+            flock($fp, LOCK_UN);
+            fclose($fp);
+            @unlink($lockFile);
+        }
+    }
+
+    private function writeTagIndex(string $indexFile, string $key): void
+    {
         $keys = [];
         if (is_file($indexFile)) {
             $raw = @file_get_contents($indexFile);
             $keys = $raw ? (@unserialize($raw) ?: []) : [];
         }
-
         if (!in_array($key, $keys, true)) {
             $keys[] = $key;
+            @file_put_contents($indexFile, serialize($keys));
         }
+    }
 
-        @file_put_contents($indexFile, serialize($keys));
+    private function writeTagIndexAtomic(string $indexFile, array $keys): void
+    {
+        $tmp = $indexFile . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (@file_put_contents($tmp, serialize($keys)) === false) {
+            @unlink($tmp);
+            return;
+        }
+        @rename($tmp, $indexFile);
     }
 
     public function flushTag(string $tag): bool
@@ -171,6 +213,30 @@ class FileDriver implements CacheInterface
     {
         $value = $this->get($key, '__miss__');
         if ($value !== '__miss__') return $value;
+
+        // Serialize computation per key to avoid cache stampede
+        // (multiple processes recomputing the same missing key).
+        $lockFile = $this->path . '/_lock_' . md5($key) . '.lock';
+        $fp = @fopen($lockFile, 'c+');
+        if ($fp !== false) {
+            try {
+                if (flock($fp, LOCK_EX)) {
+                    // Re-check after acquiring the lock — another process
+                    // may have populated the key while we waited.
+                    $value = $this->get($key, '__miss__');
+                    if ($value !== '__miss__') {
+                        return $value;
+                    }
+                    $value = $callback();
+                    $this->set($key, $value, $ttl);
+                    return $value;
+                }
+            } finally {
+                flock($fp, LOCK_UN);
+                fclose($fp);
+                @unlink($lockFile);
+            }
+        }
 
         $value = $callback();
         $this->set($key, $value, $ttl);

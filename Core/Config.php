@@ -9,15 +9,30 @@ class Config
 {
     protected array $items = [];
 
-    public function __construct(string $configPath)
+    public function __construct(string $configPath, string $env = 'local')
     {
         if (!is_dir($configPath)) {
             throw new RuntimeException("Config directory not found: {$configPath}");
         }
 
+        // ۱. بارگذاری پیکربندی پایه (همه Environments)
         foreach (glob($configPath . '/*.php') as $file) {
             $key = basename($file, '.php');
             $this->items[$key] = require $file;
+        }
+
+        // ۲. بارگذاری پیکربندی خاص محیط (مثلاً Config/production/*.php)
+        // Complement production base. Merging happens per-file key.
+        $envDir = $configPath . '/' . $env;
+        if (is_dir($envDir)) {
+            foreach (glob($envDir . '/*.php') as $file) {
+                $key = basename($file, '.php');
+                if (isset($this->items[$key]) && is_array($this->items[$key]) && is_array($required = require $file)) {
+                    $this->items[$key] = array_replace_recursive($this->items[$key], $required);
+                } else {
+                    $this->items[$key] = require $file;
+                }
+            }
         }
     }
 

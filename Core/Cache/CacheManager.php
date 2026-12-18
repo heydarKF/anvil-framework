@@ -124,7 +124,10 @@ class CacheManager
     }
 
     /**
-     * اگه کلید موجوده رد شو (برای bootstrap)
+     * اگه کلید موجوده رد شو (برای bootstrap).
+     *
+     * Uses a per-key lock file to avoid the check-then-act race where
+     * multiple processes all miss and recompute the same warmer.
      */
     public function ensure(array $warmers, ?int $ttl = null): array
     {
@@ -132,12 +135,44 @@ class CacheManager
 
         foreach ($warmers as $key => $callback) {
             if (!$this->has($key)) {
-                $this->set($key, $callback(), $ttl);
+                $this->setWithLock($key, $callback, $ttl);
                 $warmed[] = $key;
             }
         }
 
         return $warmed;
+    }
+
+    /**
+     * Set a key with a per-key file lock to prevent duplicate recomputation
+     * when multiple processes race on the same missing key.
+     */
+    protected function setWithLock(string $key, callable $callback, ?int $ttl = null): void
+    {
+        $lockDir = $this->config['lock_path'] ?? (dirname($this->config['stores']['file']['path'] ?? '/tmp') . '/locks');
+        if (!is_dir($lockDir)) {
+            @mkdir($lockDir, 0777, true);
+        }
+        $lockFile = $lockDir . '/' . md5($key) . '.lock';
+        $fp = @fopen($lockFile, 'c+');
+        if ($fp !== false) {
+            try {
+                if (flock($fp, LOCK_EX)) {
+                    // Re-check under lock.
+                    if (!$this->has($key)) {
+                        $this->set($key, $callback(), $ttl);
+                    }
+                    return;
+                }
+            } finally {
+                flock($fp, LOCK_UN);
+                fclose($fp);
+                @unlink($lockFile);
+            }
+        }
+
+        // Fallback: set without lock.
+        $this->set($key, $callback(), $ttl);
     }
 
     public function purgeExpired(): int

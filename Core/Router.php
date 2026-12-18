@@ -92,8 +92,13 @@ class Router
         $route = $this->groupPrefix . $route;
         $mw    = array_merge($this->groupMiddleware, $middleware);
 
+        $method = strtoupper($method);
+
+        // Detect route collisions before registering.
+        $this->checkRouteCollision($method, $route);
+
         $this->routes[] = [
-            'method'     => strtoupper($method),
+            'method'     => $method,
             'route'      => $route,
             'target'     => $target,
             'name'       => $name,
@@ -108,6 +113,69 @@ class Router
         }
 
         return $this;
+    }
+
+    /**
+     * Detect collisions between the route being registered and existing ones.
+     *
+     * Throws when:
+     *  - an identical pattern is registered for the same HTTP method, or
+     *  - a parameterized route could shadow an existing static route (first-match-wins).
+     */
+    protected function checkRouteCollision(string $method, string $route): void
+    {
+        $newRegex = $this->routeToRegex($route);
+
+        foreach ($this->routes as $existing) {
+            if ($existing['method'] !== $method) {
+                continue;
+            }
+
+            // Exact duplicate pattern.
+            if ($existing['route'] === $route) {
+                throw new RuntimeException(
+                    "Route collision: [{$method}] {$route} is already registered."
+                );
+            }
+
+            $existingRegex = $this->routeToRegex($existing['route']);
+
+            // If the NEW route is static and an EXISTING parameterized route
+            // could match it, the existing route (registered first) shadows
+            // the new one under first-match-wins.
+            if (!$this->hasPlaceholders($route) && $this->regexMatchesLiteral($existingRegex, $route)) {
+                throw new RuntimeException(
+                    "Route collision: [{$method}] {$route} may be shadowed by parameterized route [{$method}] {$existing['route']}."
+                );
+            }
+        }
+    }
+
+    protected function hasPlaceholders(string $route): bool
+    {
+        return (bool) preg_match('/\{[a-zA-Z_][a-zA-Z0-9_]*\}|\[[^\]]*\]/', $route);
+    }
+
+    /**
+     * Determine whether a compiled route regex could match the given literal
+     * path (treating the literal as a candidate URL). This is a heuristic:
+     * we replace each named capture group with a placeholder value and test
+     * whether the regex still accepts the literal.
+     */
+    protected function regexMatchesLiteral(string $regex, string $literal): bool
+    {
+        // Strip delimiters and anchors: `^...$`u
+        $pattern = preg_replace('/^`\^(.*)\$\`u$/', '$1', $regex);
+        if ($pattern === $regex) {
+            return false;
+        }
+
+        // Replace named groups (?P<name>...) with a simple token so we can
+        // test whether the static parts of the regex align with the literal.
+        $testPattern = preg_replace('/\(\?P<[a-zA-Z_][a-zA-Z0-9_]*>[^)]+\)/', '[^/]+', $pattern);
+        $testPattern = '`^' . $testPattern . '$`u';
+
+        return (bool) @preg_match($testPattern, $literal);
     }
 
     public function group(array $attributes, callable $callback): void

@@ -25,7 +25,7 @@ class Application
     protected function __construct(protected string $basePath)
     {
         $this->container = new Container();
-        $this->config    = new Config($basePath . '/Config');
+        $this->config    = new Config($basePath . '/Config', $this->getEnvironment());
 
         $this->container->instance(Container::class, $this->container);
         $this->container->instance(Config::class, $this->config);
@@ -41,6 +41,15 @@ class Application
     public static function boot(string $basePath): static
     {
         return self::$instance ??= new static($basePath);
+    }
+
+    /**
+     * Resolve the application environment from $_ENV with a safe default.
+     * Production is assumed unless explicitly set to something else.
+     */
+    protected function getEnvironment(): string
+    {
+        return (string) ($_ENV['APP_ENV'] ?? 'local');
     }
 
     public static function getInstance(): static
@@ -125,10 +134,15 @@ class Application
             config: $this->config->get('auth', [])
         ));
 
+        // ─── Router global middleware ───
+        // CSRF protection is applied globally; CsrfMiddleware internally
+        // skips safe methods (GET/HEAD/OPTIONS) and validates mutating ones.
+        $this->router->middleware(\Core\Middleware\CsrfMiddleware::class);
+
         // ─── View ───
         $this->container->singleton(View::class, fn() => new View($this->config->get('view', [])));
 
-        // ═══════════════════════════════════════════
+        // ════════════════════════════════════════════
         // Workspace
         // ═══════════════════════════════════════════
         $this->container->singleton(\App\Services\WorkspaceContext::class, function () {

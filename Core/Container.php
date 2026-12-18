@@ -14,6 +14,9 @@ class Container
     protected array $instances = [];
     protected array $aliases   = [];
 
+    /** Classes currently being resolved (for circular dependency detection). */
+    protected array $resolving = [];
+
     /** Singleton bind */
     public function singleton(string $abstract, Closure|string|null $concrete = null): void
     {
@@ -55,17 +58,37 @@ class Container
             return $this->instances[$abstract];
         }
 
+        // Circular dependency detection
+        if (isset($this->resolving[$abstract])) {
+            $cycle = implode(' -> ', array_keys($this->resolving)) . ' -> ' . $abstract;
+            throw new RuntimeException("Circular dependency detected: [{$cycle}].");
+        }
+
         $concrete = $this->bindings[$abstract]['concrete'] ?? $abstract;
 
         $object = $concrete instanceof Closure
-            ? $concrete($this)
-            : $this->build($concrete);
+            ? $this->resolveWithTracking($abstract, fn() => $concrete($this))
+            : $this->resolveWithTracking($abstract, fn() => $this->build($concrete));
 
         if (($this->bindings[$abstract]['singleton'] ?? false) === true) {
             $this->instances[$abstract] = $object;
         }
 
         return $object;
+    }
+
+    /**
+     * Resolve a concrete while tracking it on the resolution stack for
+     * circular dependency detection.
+     */
+    protected function resolveWithTracking(string $abstract, \Closure $resolver): mixed
+    {
+        $this->resolving[$abstract] = true;
+        try {
+            return $resolver();
+        } finally {
+            unset($this->resolving[$abstract]);
+        }
     }
 
     /** Autowire via reflection */

@@ -62,6 +62,9 @@ class LocalDriver implements DriverInterface
         $mime = $file->getMimeType();
         $ext  = $this->extensionFor($mime, $file->getExtension());
 
+        // Validate the target directory against path traversal.
+        $this->assertSafePath($dir);
+
         // نام تصادفی — هیچ ورودی از کاربر
         $base = $name ?? bin2hex(random_bytes(16));
         $base = preg_replace('/[^a-z0-9_\-]/i', '', $base);

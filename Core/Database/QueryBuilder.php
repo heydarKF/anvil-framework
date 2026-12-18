@@ -69,18 +69,50 @@ class QueryBuilder
         return $this->validateIdentifier($table);
     }
 
+    /**
+     * Validate a JOIN operator. Only comparison operators are allowed.
+     */
+    protected function validateJoinOperator(string $op): string
+    {
+        $allowed = ['=', '<', '>', '<=', '>=', '<>', '!=', 'LIKE', 'NOT LIKE', 'ILIKE', 'NOT ILIKE', 'IN', 'NOT IN'];
+        $normalized = strtoupper(trim($op));
+        if (!in_array($normalized, $allowed, true)) {
+            throw new InvalidArgumentException("Invalid join operator: {$op}");
+        }
+        return $normalized;
+    }
+
+    /**
+     * Validate a JOIN type.
+     */
+    protected function validateJoinType(string $type): string
+    {
+        $allowed = ['INNER', 'LEFT', 'RIGHT', 'CROSS', 'FULL', 'LEFT OUTER', 'RIGHT OUTER', 'FULL OUTER'];
+        $normalized = strtoupper(trim($type));
+        if (!in_array($normalized, $allowed, true)) {
+            throw new InvalidArgumentException("Invalid join type: {$type}");
+        }
+        return $normalized;
+    }
+
     // ─── Select / Alias ───
     public function select(string|array $columns = ['*']): static
     {
         $cols = is_array($columns) ? $columns : func_get_args();
         $this->columns = array_map(function ($c) {
             if ($c === '*') return '*';
-            // Allow raw SQL expressions (functions, aliases with AS, etc.)
-            if (preg_match('/\s|\(|\)/', $c)) {
-                return $c;
-            }
             return $this->validateColumn($c);
         }, $cols);
+        return $this;
+    }
+
+    /**
+     * Add a raw SQL column expression. The caller is responsible for
+     * ensuring the SQL is safe (no untrusted user input).
+     */
+    public function selectRaw(string $sql): static
+    {
+        $this->columns[] = $sql;
         return $this;
     }
 
@@ -176,7 +208,9 @@ class QueryBuilder
         $table = $this->parseTableWithAlias($table);
         $first  = $this->validateColumn($first);
         $second = $this->validateColumn($second);
-        $this->joins[] = strtoupper($type) . " JOIN {$table} ON {$first} {$op} {$second}";
+        $op     = $this->validateJoinOperator($op);
+        $type   = $this->validateJoinType($type);
+        $this->joins[] = $type . " JOIN {$table} ON {$first} {$op} {$second}";
         return $this;
     }
     public function leftJoin(string $t, string $a, string $op, string $b): static  { return $this->join($t, $a, $op, $b, 'LEFT'); }
@@ -269,7 +303,8 @@ class QueryBuilder
         if ($column !== '*') {
             $column = $this->validateColumn($column);
         }
-        $row = $this->select("COUNT({$column}) as aggregate")->first();
+        $this->selectRaw("COUNT({$column}) as aggregate");
+        $row = $this->first();
         return (int) ($row['aggregate'] ?? 0);
     }
 
