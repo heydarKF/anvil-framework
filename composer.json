@@ -1,5 +1,5 @@
 {
-    "name": "heydar/anvil",
+    "name": "anvil/anvil",
     "description": "A lightweight, zero-dependency PHP framework with built-in RTL and Persian date support.",
     "type": "project",
     "license": "MIT",
