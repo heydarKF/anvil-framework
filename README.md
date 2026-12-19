@@ -38,6 +38,17 @@ Unlike traditional frameworks, Anvil includes **native RTL (Right-to-Left) suppo
 
 ## 🚀 Installation
 
+### Quick start (new project)
+
+```bash
+composer create-project anvil/anvil my-app
+cd my-app
+cp .env.example .env
+php -S localhost:8000 -t public
+```
+
+Open http://localhost:8000 in your browser.
+
 ### 1. Clone & Install
 
 ```bash
